@@ -11,6 +11,11 @@ python src\train_supervised.py --test-size 0.2
 -- Kiểm tra
 python -m pytest
 
+-- Lỗi docker đã chạy nhưng web ko bật đc
+docker ps
+Select-String -Path docker-compose.yml -Pattern "ports" -Context 0,2
+docker compose down
+docker compose up api
 -- Cách 1: chạy trực tiếp
 cd frontend
 npm install
