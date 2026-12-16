@@ -91,7 +91,7 @@
 <script>
 const MAIN = ["brand", "model", "year", "mileage_km"];
 const $ = (s) => document.querySelector(s);
-let UNIT = "VND", UNIT_NOTE = "", META = [], MODELS = {}, current = "", last = null, BRAND_MODELS = {};
+let UNIT = "VND", UNIT_NOTE = "", META = [], MODELS = {}, current = "", last = null, BRAND_MODELS = {}, MODEL_VARIANTS = {}, DEFAULT_VARIANTS = [];
 
 const vnd = (v) => v >= 1e9 ? (v / 1e9).toFixed(2).replace(".", ",") + " tỷ" : Math.round(v / 1e6).toLocaleString("vi-VN") + " triệu";
 const full = (v) => Math.round(v).toLocaleString("vi-VN") + " " + UNIT;
@@ -128,9 +128,33 @@ function field(f) {
   return d;
 }
 
+function syncVariants() {
+  const dl = $("#dl_variant"); if (!dl) return;
+  const b = ($("#f_brand")?.value || "").toLowerCase().trim();
+  const m = ($("#f_model")?.value || "").toLowerCase().trim();
+  const bMap = MODEL_VARIANTS[b];
+  let opts = [];
+  if (b && bMap) {
+    if (m && bMap[m]) opts = bMap[m];
+    else if (!m) {
+      const seen = new Set();
+      Object.values(bMap).forEach((arr) => arr.forEach((v) => { if (!seen.has(v) && opts.length < 120) { seen.add(v); opts.push(v); } }));
+    }
+  } else if (!b) {
+    opts = DEFAULT_VARIANTS;
+  }
+  dl.innerHTML = "";
+  opts.slice(0, 150).forEach((o) => dl.append(new Option(o)));
+}
+
 function syncModels() {
   const dl = $("#dl_model"); if (!dl) return;
-  dl.innerHTML = ""; (BRAND_MODELS[$("#f_brand").value] || []).slice(0, 150).forEach((o) => dl.append(new Option(o)));
+  const b = $("#f_brand").value;
+  const list = BRAND_MODELS[b] || [];
+  dl.innerHTML = ""; list.slice(0, 150).forEach((o) => dl.append(new Option(o)));
+  const mEl = $("#f_model");
+  if (mEl) mEl.placeholder = (b && list.length === 0) ? "Chưa có dòng xe <= 2022" : "vd: vios";
+  syncVariants();
 }
 
 function renderTabs() {
@@ -161,10 +185,15 @@ function renderResult() {
 
 async function init() {
   const m = await (await fetch("/api/meta")).json();
-  META = m.features; MODELS = m.models; current = m.default_model; UNIT = m.unit; UNIT_NOTE = m.unit_note; BRAND_MODELS = m.brand_models || {};
+  META = m.features; MODELS = m.models; current = m.default_model; UNIT = m.unit; UNIT_NOTE = m.unit_note;
+  BRAND_MODELS = m.valuation_brand_models || m.brand_models || {};
+  MODEL_VARIANTS = m.valuation_model_variants || {};
+  DEFAULT_VARIANTS = (META.find((f) => f.name === "variant")?.options) || [];
   META.forEach((f) => (MAIN.includes(f.name) ? $("#main") : $("#more")).append(field(f)));
   $("#moreBox").hidden = !$("#more").children.length;
-  $("#f_brand").addEventListener("change", syncModels); syncModels();
+  $("#f_brand").addEventListener("change", () => { if ($("#f_model")) $("#f_model").value = ""; if ($("#f_variant")) $("#f_variant").value = ""; syncModels(); });
+  if ($("#f_model")) $("#f_model").addEventListener("input", syncVariants);
+  syncModels();
   renderTabs();
 
   const mj = await (await fetch("/api/metrics")).json();

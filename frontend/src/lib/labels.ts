@@ -31,6 +31,7 @@ const PROVINCES: Record<string, string> = {
 const UPPER_BRANDS = new Set(['bmw', 'mg', 'byd', 'gmc', 'jrd', 'sym', 'ram'])
 
 export function formatBrand(slug: string): string {
+  if (slug === 'other') return 'Hãng khác'
   if (UPPER_BRANDS.has(slug)) return slug.toUpperCase()
   return slug.replace(/(^|[\s-])([a-zà-ỹ])/g, (_m, sep: string, ch: string) => sep + ch.toUpperCase())
 }
@@ -73,8 +74,8 @@ export const FIELD_GROUPS: FieldGroup[] = [
 
 export const FIELD_HELP: Record<string, { placeholder?: string; hint?: string; unit?: string }> = {
   brand: {},
-  model: { placeholder: 'Ví dụ: vios, cx5, c (C-Class)', hint: 'Gõ tên dòng xe; danh sách gợi ý đổi theo hãng đã chọn.' },
-  variant: { placeholder: 'Ví dụ: g, e, premium' },
+  model: { placeholder: 'Ví dụ: vios, cx5, c (C-Class)', hint: 'Gõ hoặc chọn dòng xe (đến năm 2022); danh sách gợi ý đổi theo hãng đã chọn.' },
+  variant: { placeholder: 'Ví dụ: g, e, premium', hint: 'Gợi ý phiên bản (đến năm 2022) đổi theo hãng và dòng xe đã chọn.' },
   year: { placeholder: 'Ví dụ: 2018', hint: 'Năm sản xuất, không phải năm đăng ký.' },
   body_type: {},
   mileage_km: { placeholder: 'Ví dụ: 60000', hint: 'Để trống nếu không rõ; nhập 0 được coi là "chưa khai báo".', unit: 'km' },

@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field, model_validator
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import config as C  # noqa: E402
+from car_catalog import build_valuation_catalog  # noqa: E402
 from inference import InvalidInput, ModelNotAvailable, Predictor  # noqa: E402
 from monitoring import Monitor, Timer  # noqa: E402
 from recommend import DataNotAvailable, load_recommender  # noqa: E402
@@ -115,10 +116,15 @@ def health():
 @app.get("/api/meta")
 def meta():
     p = get_predictor()
+    vcat = build_valuation_catalog(p.ref, C.PROCESSED / "clean.csv")
     return {"features": p.feature_meta(), "models": p.labels, "default_model": p.default_model,
             "unit": p.info["price_unit"], "unit_note": p.info["price_unit_note"], "required": p.required,
             "model_version": p.info["model_version"], "data_version": p.info["data_version"],
-            "brand_models": p.ref.get("brand_models", {}), "roles": {k: p.role(k) for k in p.models}}
+            "brand_models": p.ref.get("brand_models", {}),
+            "valuation_brand_models": vcat["brand_models"],
+            "valuation_model_variants": vcat["model_variants"],
+            "catalog_max_year": vcat["max_year"],
+            "roles": {k: p.role(k) for k in p.models}}
 
 
 @app.get("/api/metrics")

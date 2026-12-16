@@ -35,6 +35,9 @@ export interface MetaResponse {
   model_version: string
   data_version: string
   brand_models: Record<string, string[]>
+  valuation_brand_models?: Record<string, string[]>
+  valuation_model_variants?: Record<string, Record<string, string[]>>
+  catalog_max_year?: number
   roles?: Record<string, ModelRole | null>
 }
 

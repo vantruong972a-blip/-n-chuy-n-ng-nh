@@ -179,7 +179,12 @@ export default function ValuationPage() {
   const m = meta.data
 
   const setField = (name: string, v: string) => {
-    setValues((s) => ({ ...s, [name]: v, ...(name === 'brand' ? { model: '' } : {}) }))
+    setValues((s) => ({
+      ...s,
+      [name]: v,
+      ...(name === 'brand' ? { model: '', variant: '' } : {}),
+      ...(name === 'model' ? { variant: '' } : {}),
+    }))
     setErrors((e) => { if (!(name in e)) return e; const { [name]: _drop, ...rest } = e; void _drop; return rest })
   }
 
@@ -253,7 +258,7 @@ export default function ValuationPage() {
               </div>
               <div className="card-body grid gap-x-5 gap-y-4 sm:grid-cols-2">
                 {g.features.map((f) => (
-                  <FormField key={f.name} feature={f} meta={m} value={values[f.name] ?? ''} error={errors[f.name]} disabled={busy} brand={values.brand ?? ''} onChange={setField} />
+                  <FormField key={f.name} feature={f} meta={m} value={values[f.name] ?? ''} error={errors[f.name]} disabled={busy} brand={values.brand ?? ''} model={values.model ?? ''} onChange={setField} />
                 ))}
               </div>
             </fieldset>

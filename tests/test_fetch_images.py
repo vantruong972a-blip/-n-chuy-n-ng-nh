@@ -165,3 +165,44 @@ def test_wikimedia_has_priority_over_manual_url(tmp_path):
     ns2.force_url = True
     f.run(ns2, fetch_fn=lambda u: b"\xff\xd8\xff\xe0MANUAL", search_fn=wiki)
     assert (tmp_path / "img2/toyota/vios.jpg").read_bytes().endswith(b"MANUAL")
+
+
+@pytest.mark.parametrize("title,cats,expected", [
+    ("File:2024 Kia Sorento (MQ4) Ditzingen Mobil IMG 9803.jpg", "", True),
+    ("File:Honda Prelude 2025.jpg", "", True),
+    ("File:Toyota (Innova) Zenix 2.0 V 2023 (1).jpg", "", True),
+    ("File:Mercedes-Benz W214 IAA 2023 1X7A0276.jpg", "", True),
+    ("File:2026 Hyundai Ioniq 3 N Line (Europe) rear view.png", "", True),
+    ("File:Toyota Vios 2019.jpg", "", False),
+    ("File:1988 Mazda 323 Visby November 2025 01.jpg", "", False),
+    ("File:2008 Land Rover LR2 SE, rear left, 08-05-2023.jpg", "", False),
+    ("File:2017 Hyundai Elantra, Windsor, Ontario, 2025-07-01.jpg", "", False),
+])
+def test_is_post_2022_model_filter(title, cats, expected):
+    assert F.is_post_2022_model(title, cats) is expected
+
+
+def test_candidate_ok_rejects_post_2022():
+    assert F.candidate_ok(page(1, "File:Toyota Innova Zenix 2023.jpg", cats="Toyota Innova"), "toyota", "innova") is None
+    assert F.candidate_ok(page(1, "File:Toyota Innova 2019.jpg", cats="Toyota Innova"), "toyota", "innova") is not None
+
+
+def test_query_aliases_fallback_saves_under_original_key(tmp_path):
+    calls = []
+
+    def search_fn(b, m):
+        calls.append((b, m))
+        if (b, m) == ("mitsubishi", "freeca"):
+            return api(page(1, "File:Mitsubishi Freeca 2005.jpg", cats="Mitsubishi Freeca"))
+        return api()
+
+    st = F.run(
+        _args(tmp_path, only=["mitsubishi/jolie"]),
+        fetch_fn=lambda u: b"\xff\xd8\xff\xe0JPEGDATA",
+        search_fn=search_fn,
+        sleep=lambda x: None,
+    )
+    assert st["ok"] == 1
+    assert ("mitsubishi", "jolie") in calls and ("mitsubishi", "freeca") in calls
+    rows = F.read_credits(tmp_path / "img" / "CREDITS.csv")
+    assert ("mitsubishi", "jolie") in rows and (tmp_path / "img" / "mitsubishi" / "jolie.jpg").is_file()

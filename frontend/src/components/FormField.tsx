@@ -11,16 +11,48 @@ interface Props {
   error?: string
   disabled?: boolean
   brand: string
+  model?: string
   onChange: (name: string, value: string) => void
 }
 
-export function FormField({ feature: f, meta, value, error, disabled, brand, onChange }: Props) {
+const normKey = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+
+function resolveVariantOptions(meta: MetaResponse, brand: string, model: string, fallback: string[]): string[] {
+  if (!brand) return fallback
+  const brandVarMap = meta.valuation_model_variants?.[brand]
+  if (!brandVarMap) return []
+  const modelKey = model.trim().toLowerCase()
+  if (!modelKey) {
+    const out: string[] = []
+    const seen = new Set<string>()
+    for (const list of Object.values(brandVarMap)) {
+      for (const v of list) {
+        if (!seen.has(v)) {
+          seen.add(v)
+          out.push(v)
+          if (out.length >= 120) return out
+        }
+      }
+    }
+    return out
+  }
+  if (brandVarMap[modelKey]?.length) return brandVarMap[modelKey]
+  const nk = normKey(modelKey)
+  if (!nk) return []
+  for (const [k, list] of Object.entries(brandVarMap)) {
+    if (normKey(k) === nk) return list
+  }
+  return []
+}
+
+export function FormField({ feature: f, meta, value, error, disabled, brand, model = '', onChange }: Props) {
   const uid = useId()
   const id = `f-${f.name}`
   const help = FIELD_HELP[f.name]
   const hasHint = Boolean(help?.hint) || (f.type === 'number' && f.min != null && f.max != null)
   const describedBy = `${hasHint ? `${uid}-hint` : ''}${error ? ` ${uid}-err` : ''}`.trim() || undefined
   const common = { id, name: f.name, disabled, 'aria-invalid': error ? (true as const) : undefined, 'aria-describedby': describedBy, 'aria-required': f.required || undefined }
+  const brandModels = meta.valuation_brand_models ?? meta.brand_models
 
   let control
   if (f.type === 'number') {
@@ -36,20 +68,28 @@ export function FormField({ feature: f, meta, value, error, disabled, brand, onC
     )
   } else if (f.name === 'model' || f.free_text) {
     const listId = `${id}-list`
-    const options = f.name === 'model' ? (meta.brand_models[brand] ?? []) : f.options
+    const options = f.name === 'model'
+      ? (brand ? (brandModels[brand] ?? []) : [])
+      : resolveVariantOptions(meta, brand, model, f.options)
+    const ph = f.name === 'model' && brand && options.length === 0
+      ? 'Chưa có dòng xe từ 2022 trở về trước'
+      : help?.placeholder
     control = (
       <>
-        <input {...common} type="text" autoComplete="off" maxLength={60} list={listId} className="input" placeholder={help?.placeholder} value={value}
+        <input {...common} type="text" autoComplete="off" maxLength={60} list={listId} className="input" placeholder={ph} value={value}
           onChange={(e) => onChange(f.name, e.target.value)} />
         <datalist id={listId}>{options.slice(0, 200).map((o) => <option key={o} value={o} />)}</datalist>
       </>
     )
   } else {
-    const opts = f.options.map((o) => ({
-      value: o,
-      label: f.name === 'brand' ? formatBrand(o) : valueLabel(f.name, o),
-      hint: f.name === 'brand' && (meta.brand_models[o] ?? []).length ? `${(meta.brand_models[o] ?? []).length} dòng xe` : undefined,
-    }))
+    const opts = f.options.map((o) => {
+      const count = f.name === 'brand' ? (brandModels[o] ?? []).length : 0
+      return {
+        value: o,
+        label: f.name === 'brand' ? formatBrand(o) : valueLabel(f.name, o),
+        hint: f.name === 'brand' && count > 0 ? `${count} dòng xe` : undefined,
+      }
+    })
     opts.sort((a, b) => a.label.localeCompare(b.label, 'vi'))
     const ph = f.name === 'brand' ? 'Chọn hoặc gõ tên hãng' : f.required ? `Chọn ${f.label.toLowerCase()}` : 'Không chọn'
     control = (

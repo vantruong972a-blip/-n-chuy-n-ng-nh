@@ -45,9 +45,73 @@ API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "CarPriceMLOpsStudentProject/1.0 (educational project; image illustrations with attribution)"
 THUMB_WIDTH = 640
 MIN_WIDTH = 800                      # ảnh gốc tối thiểu, để thumbnail 640 px không bị phóng to
+MAX_MODEL_YEAR = 2022                # phạm vi đề tài chỉ tới năm 2022
 RELAXED = False                      # --relaxed: nới lỏng tên liền kề, mô tả ảnh, tỷ lệ, số kết quả (giấy phép và từ khóa tiêu đề vẫn giữ)
 ASPECT_RANGE = (1.2, 2.3)            # ảnh ngang (ngoại thất xe), loại ảnh dọc/vuông
 CREDIT_FIELDS = ["brand", "model", "file", "title", "author", "license", "license_url", "source_url"]
+
+# Tên gọi khác / lỗi chính tả trong dữ liệu để tìm đúng xe trên Wikimedia Commons (vẫn lưu dưới khóa (hãng, dòng) gốc).
+QUERY_ALIASES: Dict[tuple, List[tuple]] = {
+    ("mitsubishi", "jolie"): [("mitsubishi", "jolie"), ("mitsubishi", "freeca"), ("mitsubishi", "kuda"), ("mitsubishi", "adventure")],
+    ("daihatsu", "citivan"): [("daihatsu", "citivan"), ("daihatsu", "zebra"), ("daihatsu", "espass"), ("daihatsu", "hijet")],
+    ("daewoo", "gentrax"): [("daewoo", "gentra"), ("daewoo", "kalos")],
+    ("suzuki", "grand"): [("suzuki", "grand vitara")],
+    ("suzuki", "balenno"): [("suzuki", "baleno")],
+    ("chrysler", "ptcruise"): [("chrysler", "pt cruiser")],
+    ("daewoo", "karando"): [("daewoo", "korando"), ("ssangyong", "korando")],
+    ("ford", "acononline"): [("ford", "econoline"), ("ford", "e-series")],
+    ("zotye", "z8"): [("zotye", "t700"), ("zotye", "z8")],
+    ("tobe", "mcar"): [("tobe", "mcar"), ("geely", "panda")],
+    ("dongben", "db x30"): [("shineray", "x30"), ("jinbei", "x30"), ("dongben", "x30")],
+    ("hyundai", "emighty"): [("hyundai", "mighty")],
+    ("uaz", "simbir"): [("uaz", "simbir"), ("uaz", "3162")],
+    ("toyota", "solara"): [("toyota", "camry solara"), ("toyota", "solara")],
+    ("baic", "beijing x7"): [("beijing", "x7"), ("baic", "x7")],
+    ("mekong", "pronto"): [("mekong", "pronto"), ("pyeonghwa", "ppeokkugi"), ("shuguang", "dawn")],
+    ("mekong", "premio"): [("mekong", "premio"), ("pyeonghwa", "ppeokkugi")],
+    ("peugeot", "107"): [("peugeot", "107")],
+}
+
+# Danh mục Wikimedia Commons trực tiếp (bỏ qua CirrusSearch hay bị quá tải), dùng cho các dòng thiếu/cần làm mới đời <= 2022.
+CATEGORY_HINTS: Dict[tuple, List[str]] = {
+    # Dòng xe còn thiếu hoặc cần ảnh chuẩn hơn
+    ("tobe", "mcar"): ["Geely LC", "Tobe M'car"],
+    ("baic", "beijing x7"): ["Beijing X7"],
+    ("mitsubishi", "jolie"): ["Mitsubishi Freeca"],
+    ("daewoo", "karando"): ["Daewoo Korando"],
+    ("suzuki", "balenno"): ["Suzuki Baleno (WB)", "Suzuki Baleno (SY)", "Suzuki Baleno (EW)", "Suzuki Baleno"],
+    ("toyota", "solara"): ["Toyota Camry Solara (second generation)", "Toyota Camry Solara (first generation)", "Toyota Camry Solara"],
+    ("dongben", "db x30"): ["Jinbei Haise X30", "SRM X30", "Shineray X30", "Jinbei X30"],
+    ("ford", "acononline"): ["Ford E-Series (fourth generation)", "Ford Econoline"],
+    # Thay thế các ảnh đời > 2022 trong CREDITS.csv bằng ảnh đời <= 2022
+    ("honda", "prelude"): ["Honda Prelude (fifth generation)", "Honda Prelude"],
+    ("ford", "explorer"): ["Ford Explorer (sixth generation)", "Ford Explorer (fifth generation)"],
+    ("toyota", "innova"): ["Toyota Innova (AN140)", "Toyota Innova (AN40)", "Toyota Kijang Innova"],
+    ("mercedes-benz", "e"): ["Mercedes-Benz W213 sedans", "Mercedes-Benz W212 sedans", "Mercedes-Benz W213"],
+    ("volkswagen", "passat"): ["Volkswagen Passat B8 sedans", "Volkswagen Passat B8"],
+    ("peugeot", "3008"): ["Peugeot 3008 B"],
+    ("peugeot", "5008"): ["Peugeot 5008 B"],
+    ("mitsubishi", "grandis"): ["Mitsubishi Grandis"],
+    ("mitsubishi", "colt"): ["Mitsubishi Colt (2002)", "Mitsubishi Colt CZ3", "Mitsubishi Colt (1996)"],
+    ("mitsubishi", "xpander"): ["Mitsubishi Xpander"],
+    ("audi", "q3"): ["Audi Q3 F3", "Audi Q3 8U"],
+    ("audi", "s5"): ["Audi S5 B9", "Audi S5 B8"],
+    ("kia", "sorento"): ["Kia Sorento (UM)", "Kia Sorento (MQ4)"],
+    ("kia", "carens"): ["Kia Carens (RP)", "Kia Carens (UN)"],
+    ("hyundai", "i10"): ["Hyundai i10 (IA)", "Hyundai i10 (AC3)"],
+    ("hyundai", "solati"): ["Hyundai H350"],
+    ("mazda", "bt50"): ["Mazda BT-50 (second generation)", "Mazda BT-50 (first generation)"],
+    ("fiat", "ducato"): ["Fiat Ducato (2014)", "Fiat Ducato (2006)", "Fiat Ducato"],
+    ("ford", "tourneo"): ["Ford Tourneo Custom (first generation)", "Ford Tourneo Connect"],
+    ("ford", "transit"): ["Ford Transit Mk8", "Ford Transit Custom (first generation)"],
+    ("mercedes-benz", "glb"): ["Mercedes-Benz X247"],
+    ("volvo", "xc90"): ["Volvo XC90 (SPA)", "Volvo XC90"],
+    ("nissan", "juke"): ["Nissan Juke (F15)", "Nissan Juke (F16)"],
+    ("nissan", "pathfinder"): ["Nissan Pathfinder (R52)", "Nissan Pathfinder (R51)"],
+    ("jaguar", "f type"): ["Jaguar F-Type"],
+    ("baic", "x55"): ["Senova X55"],
+    ("mitsubishi", "outlander"): ["Mitsubishi Outlander (third generation)", "Mitsubishi Outlander (second generation)"],
+}
 
 # Giấy phép tự do cho phép dùng kèm ghi công. Loại NC (phi thương mại) và ND (không chỉnh sửa).
 LICENSE_OK = re.compile(r"^(CC[ -]BY(?:[ -]SA)?[ -]\d(?:\.\d)?(?:[ -][A-Za-z]{2,3})?|CC0(?:[ -]1\.0)?|Public domain|PD[- ].*)$", re.I)
@@ -55,14 +119,37 @@ LICENSE_BAD = re.compile(r"\b(NC|ND)\b", re.I)
 BAD_WORDS = re.compile(
     r"\b(interior|engine|dashboard|cockpit|logo|badge|emblem|wheel|rim|headlight|taillight|tail light|detail|seat|steering|trunk|boot|"
     r"sketch|drawing|illustration|render|crash|accident|wreck|burnt|toy|model car|scale model|diecast|lego|poster|brochure|advertis|"
-    r"sign|plate|key|remote|gearbox|speedometer|odometer|chassis|undercarriage|taxi|police|ambulance|fire|"
+    r"sign|plate|key|remote|gearbox|speedometer|odometer|chassis|undercarriage|taxi|police|ambulance|ambulans|fire|"
     r"handle|door handle|frost|frosty|frozen|ice|icy|snow flake|mirror|grille|grill|bumper|lamp|hood|bonnet|antenna|fuel cap|"
     r"window|windscreen|windshield|roof rack|sticker|close-up|closeup|macro|part|parts|spoiler|exhaust|tyre|tire|pedal|lever|knob|button|display|screen|badge|"
-    r"motorcycle|motorbike|bike|rally|racing|race|dtm|wrc|concept|prototype|limousine)\b", re.I)
+    r"motorcycle|motorbike|bike|rally|racing|race|dtm|wrc|concept|prototype|limousine|jujutsu|anime|itasha|ustv|"
+    r"sales|chart|graph|diagram|replica|tagfahrleuchte|scheinwerfer|boulevard|fleche)\b|서울모터쇼", re.I)
 
 BAD_DESC = re.compile(
     r"\b(interior|engine|dashboard|cockpit|wheel|rim|headlight|taillight|tail light|seat|steering|handle|frost|frozen|"
     r"motorcycle|motorbike|rally|racing|race car|dtm|wrc|concept car|prototype|close-up|closeup|macro)\b", re.I)
+
+POST_2022_MODEL = re.compile(
+    r"\b(?:IAA|EMS|Auto\s*Z[üu]rich|Automesse|Autofr[üu]hling|AMA\s+Marbach)\b[^\n]*?\b202[3-9]\b"
+    r"|\b(?:W214|B9|Zenix|Ioniq\s*3|Explorer\s*EV|e-3008|5008\s*C|Colt\s+Hybrid)\b"
+    r"|(?:File:\s*|\bModel\s+|\bMY)202[3-9]\b"
+    r"|\b202[3-9]\s+(?:Model|Facelift|Hybrid|EV|N\s*Line)\b"
+    r"|\(\s*(?:MY)?202[3-9]\s*\)",
+    re.I,
+)
+POST_2022_CATS = re.compile(r"\b202[3-9]\s+introductions\b|\bintroduced in 202[3-9]\b", re.I)
+
+
+def is_post_2022_model(title: str, cats: str = "") -> bool:
+    """Loại ảnh mẫu xe đời sau năm 2022 (> 2022); vẫn giữ ảnh xe đời <= 2022 dù chụp vào 2023–2026."""
+    if POST_2022_MODEL.search(title) or POST_2022_CATS.search(cats):
+        return True
+    # Bỏ qua ngày chụp dạng YYYY-MM-DD, DD-MM-YYYY, DD.MM.YYYY khi kiểm tra năm trong tiêu đề
+    cleaned = re.sub(r"\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]\d{4}\b", " ", title)
+    yrs = [int(y) for y in re.findall(r"\b(19[5-9]\d|20[0-2]\d)\b", cleaned)]
+    has_old = any(y <= MAX_MODEL_YEAR for y in yrs)
+    has_new = any(y > MAX_MODEL_YEAR for y in yrs)
+    return has_new and not has_old
 
 
 def slug(s: str) -> str:
@@ -98,7 +185,13 @@ def meta(info: Dict[str, Any], key: str) -> str:
     return strip_html((info.get("extmetadata") or {}).get(key, {}).get("value", ""))
 
 
-def candidate_ok(page: Dict[str, Any], brand: str, model: str) -> Optional[Dict[str, Any]]:
+def candidate_ok(
+    page: Dict[str, Any],
+    brand: str,
+    model: str,
+    from_category: bool = False,
+    cat_tokens: Optional[List[str]] = None,
+) -> Optional[Dict[str, Any]]:
     """Trả thông tin ảnh nếu đạt mọi bộ lọc, ngược lại None."""
     infos = page.get("imageinfo") or []
     if not infos:
@@ -115,16 +208,25 @@ def candidate_ok(page: Dict[str, Any], brand: str, model: str) -> Optional[Dict[
     title = str(page.get("title", ""))
     cats = meta(info, "Categories")
     desc = meta(info, "ImageDescription")
-    # Tên hãng và dòng phải đứng liền nhau (vd "mazda 323", "mazda2"), không khớp rời rạc ở chỗ khác trong tiêu đề.
-    sep = r"[\s\-]*"
-    pat = r"\b" + sep.join(re.escape(t) for t in tokens(brand) + tokens(model)) + r"\b"
-    norm = " ".join(tokens(title)) + " | " + " ".join(tokens(cats))
-    if RELAXED:   # chỉ cần có đủ các từ của hãng và dòng trong tiêu đề hoặc danh mục
-        if not all(t in set(tokens(title + " " + cats)) or t in norm.replace(" ", "") for t in tokens(brand) + tokens(model)):
+    if from_category:
+        # Yêu cầu tên file chứa ít nhất một từ khóa thực của hãng/dòng/danh mục (tránh ảnh phố/sự kiện lạc vào category)
+        title_toks = set(tokens(title))
+        expected = {t for t in (tokens(brand) + tokens(model) + (cat_tokens or [])) if len(t) >= 2}
+        if expected and not (title_toks & expected):
             return None
-    elif not re.search(pat, norm):
-        return None
+    else:
+        # Tên hãng và dòng phải đứng liền nhau (vd "mazda 323", "mazda2"), không khớp rời rạc ở chỗ khác trong tiêu đề.
+        sep = r"[\s\-]*"
+        pat = r"\b" + sep.join(re.escape(t) for t in tokens(brand) + tokens(model)) + r"\b"
+        norm = " ".join(tokens(title)) + " | " + " ".join(tokens(cats))
+        if RELAXED:   # chỉ cần có đủ các từ của hãng và dòng trong tiêu đề hoặc danh mục
+            if not all(t in set(tokens(title + " " + cats)) or t in norm.replace(" ", "") for t in tokens(brand) + tokens(model)):
+                return None
+        elif not re.search(pat, norm):
+            return None
     if BAD_WORDS.search(title + " " + cats):
+        return None
+    if is_post_2022_model(title, cats):
         return None
     if not RELAXED and BAD_DESC.search(desc):   # mô tả ảnh cũng cho biết ảnh chụp chi tiết, xe đua hay xe trưng bày ý tưởng
         return None
@@ -149,7 +251,7 @@ def pick_candidate(api_json: Dict[str, Any], brand: str, model: str) -> Optional
 
 
 # ---------------- mạng (tách riêng để kiểm thử bằng phản hồi giả) ----------------
-def fetch(url: str, retries: int = 3, timeout: int = 40) -> bytes:
+def fetch(url: str, retries: int = 4, timeout: int = 40) -> bytes:
     last: Optional[Exception] = None
     for k in range(retries):
         try:
@@ -160,17 +262,32 @@ def fetch(url: str, retries: int = 3, timeout: int = 40) -> bytes:
             last = e
             if e.code not in (429, 500, 502, 503, 504):
                 break
+            if e.code == 429:
+                ra = e.headers.get("Retry-After") if e.headers else None
+                wait = min(30, max(5 * (k + 1), int(ra) if ra and ra.isdigit() else 0))
+                time.sleep(wait)
+                continue
         except Exception as e:  # lỗi mạng tạm thời
             last = e
         time.sleep(2 * (k + 1))
     raise RuntimeError(f"Không tải được {url}: {last}")
 
 
-def _search_one(query: str) -> Dict[str, Any]:
+def _search_one(query: str, retries: int = 4) -> Dict[str, Any]:
     q = {"action": "query", "format": "json", "generator": "search", "gsrnamespace": "6", "gsrsearch": query,
          "gsrlimit": "50" if RELAXED else "20", "prop": "imageinfo", "iiprop": "url|mime|size|extmetadata", "iiurlwidth": str(THUMB_WIDTH),
          "iiextmetadatafilter": "Artist|LicenseShortName|LicenseUrl|ImageDescription|Categories"}
-    return json.loads(fetch(API + "?" + urllib.parse.urlencode(q)).decode("utf-8"))
+    url = API + "?" + urllib.parse.urlencode(q)
+    for k in range(retries):
+        data = json.loads(fetch(url).decode("utf-8"))
+        err = data.get("error")
+        if not err:
+            return data
+        if k + 1 < retries and err.get("code") in ("cirrussearch-too-busy-error", "ratelimited", "maxlag", "readonly"):
+            time.sleep(4 * (k + 1))
+            continue
+        raise RuntimeError(f"Wikimedia API error ({err.get('code')}): {err.get('info')}")
+    return {}
 
 
 def search(brand: str, model: str) -> Dict[str, Any]:
@@ -279,9 +396,87 @@ def read_manual_urls(path: Path) -> Dict[tuple, Dict[str, str]]:
     return out
 
 
-def try_wikimedia(brand: str, model: str, args, rows, out: Path, cred_path: Path, fetch_fn, search_fn) -> bool:
+def search_category(cat_title: str, limit: int = 30) -> Dict[str, Any]:
+    """Lấy danh sách file trong một Category trên Wikimedia Commons (không qua CirrusSearch)."""
+    title = cat_title if cat_title.startswith("Category:") else f"Category:{cat_title}"
+    q = {"action": "query", "format": "json", "generator": "categorymembers", "gcmtitle": title,
+         "gcmtype": "file", "gcmlimit": str(limit), "prop": "imageinfo",
+         "iiprop": "url|mime|size|extmetadata", "iiurlwidth": str(THUMB_WIDTH),
+         "iiextmetadatafilter": "Artist|LicenseShortName|LicenseUrl|ImageDescription|Categories"}
+    return json.loads(fetch(API + "?" + urllib.parse.urlencode(q)).decode("utf-8"))
+
+
+def _category_subcats(cat_title: str, limit: int = 10) -> List[str]:
+    title = cat_title if cat_title.startswith("Category:") else f"Category:{cat_title}"
+    q = {"action": "query", "format": "json", "list": "categorymembers", "cmtitle": title,
+         "cmtype": "subcat", "cmlimit": str(limit)}
+    data = json.loads(fetch(API + "?" + urllib.parse.urlencode(q)).decode("utf-8"))
+    out = []
+    for item in (data.get("query") or {}).get("categorymembers") or []:
+        t = str(item.get("title", ""))
+        # Tránh chuyên mục đời > 2022 hoặc nội thất/chi tiết
+        if t and not is_post_2022_model(t) and not BAD_WORDS.search(t):
+            out.append(t)
+    return out
+
+
+def _category_score(title: str, brand: str, model: str, cat_tokens: Optional[List[str]] = None) -> int:
+    """Chấm điểm ưu tiên ảnh ngoại thất rõ tên hãng + dòng, góc trước và đời 2010–2022."""
+    tt = set(tokens(title))
+    bt = set(tokens(brand))
+    mt = set(tokens(model)) | ({t for t in (cat_tokens or []) if len(t) >= 2} - bt)
+    score = 0
+    if (tt & bt) and (tt & mt):
+        score += 4
+    elif tt & (bt | mt):
+        score += 1
+    if "front" in tt or "quarter" in tt:
+        score += 2
+    yrs = [int(y) for y in re.findall(r"\b(19\d\d|20[0-2]\d)\b", title)]
+    if any(2010 <= y <= MAX_MODEL_YEAR for y in yrs):
+        score += 2
+    if re.match(r"^File:\s*['(0]", title) or re.match(r"^File:\s*\d{2}\s", title):
+        score -= 4
+    if re.search(r"\b(motor\s*show|motorshow|auto\s*show|salon)\b", title, re.I):
+        score -= 3
+    return score
+
+
+def pick_from_category_hints(brand: str, model: str, delay: float = 1.5, sleep=time.sleep) -> Optional[Dict[str, Any]]:
+    for cat in CATEGORY_HINTS.get((brand, model), []):
+        ctoks = [t for t in tokens(cat) if t not in {"first", "second", "third", "fourth", "fifth", "sixth", "generation", "sedans", "sedan"}]
+        res = search_category(cat)
+        pages = list(((res or {}).get("query") or {}).get("pages", {}).values())
+        cands = [c for p in pages if (c := candidate_ok(p, brand, model, from_category=True, cat_tokens=ctoks))]
+        if cands:
+            cands.sort(key=lambda c: (-_category_score(c["title"], brand, model, ctoks), c["title"]))
+            return cands[0]
+        sleep(delay)
+        for sub in _category_subcats(cat)[:5]:
+            sleep(delay)
+            res2 = search_category(sub)
+            pages2 = list(((res2 or {}).get("query") or {}).get("pages", {}).values())
+            cands2 = [c for p in pages2 if (c := candidate_ok(p, brand, model, from_category=True, cat_tokens=ctoks))]
+            if cands2:
+                cands2.sort(key=lambda c: (-_category_score(c["title"], brand, model, ctoks), c["title"]))
+                return cands2[0]
+    return None
+
+
+def try_wikimedia(brand: str, model: str, args, rows, out: Path, cred_path: Path, fetch_fn, search_fn, sleep=time.sleep) -> bool:
     """Tìm ảnh giấy phép tự do trên Wikimedia. Trả True nếu đã lưu được ảnh."""
-    cand = pick_candidate(search_fn(brand, model), brand, model)
+    cand = None
+    delay = getattr(args, "delay", 1.0)
+    if search_fn is search and (brand, model) in CATEGORY_HINTS:
+        cand = pick_from_category_hints(brand, model, delay=max(delay, 1.0), sleep=sleep)
+    if not cand:
+        alias_pairs = QUERY_ALIASES.get((brand, model), [(brand, model)])
+        for idx, (qb, qm) in enumerate(alias_pairs):
+            if idx > 0:
+                sleep(delay)
+            cand = pick_candidate(search_fn(qb, qm), qb, qm)
+            if cand:
+                break
     if not cand:
         return False
     data = fetch_fn(cand["thumb_url"])
@@ -320,7 +515,7 @@ def run(args: argparse.Namespace, fetch_fn=None, search_fn=None, sleep=time.slee
         b, _, m = args.add.lower().partition("/")
         if not getattr(args, "force_url", False):
             try:
-                if try_wikimedia(b, m, args, rows, out, cred_path, fetch_fn, search_fn):
+                if try_wikimedia(b, m, args, rows, out, cred_path, fetch_fn, search_fn, sleep=sleep):
                     write_review(out, rows)
                     return {"ok": 1}
             except Exception as e:
@@ -340,7 +535,7 @@ def run(args: argparse.Namespace, fetch_fn=None, search_fn=None, sleep=time.slee
             print(build_query(brand, model))
             continue
         try:
-            if try_wikimedia(brand, model, args, rows, out, cred_path, fetch_fn, search_fn):
+            if try_wikimedia(brand, model, args, rows, out, cred_path, fetch_fn, search_fn, sleep=sleep):
                 stats["ok"] += 1
             elif key in manual:                      # chỉ khi Wikimedia không có ảnh đạt bộ lọc
                 mu = manual[key]
