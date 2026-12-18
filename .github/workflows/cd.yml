@@ -1,0 +1,170 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      models_source:
+        description: "Nguồn lấy mô hình khi build image (auto: ưu tiên Release, thiếu thì train nhanh)"
+        type: choice
+        options: [auto, train_fast, train_full]
+        default: auto
+      models_release_tag:
+        description: "Tag GitHub Release chứa models.tar.gz (khi models_source=auto)"
+        type: string
+        default: models-latest
+      push_image:
+        description: "Đẩy image đã smoke-test lên GHCR"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, Smoke-Test & Publish Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+
+      - name: Cài đặt Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Chuẩn bị thư mục models/ (Release hoặc train dự phòng)
+        id: models
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SRC_MODE="${{ github.event_name == 'workflow_dispatch' && inputs.models_source || 'auto' }}"
+          REL_TAG="${{ github.event_name == 'workflow_dispatch' && inputs.models_release_tag || 'models-latest' }}"
+          MODEL_SOURCE=""
+
+          if [ "$SRC_MODE" = "auto" ]; then
+            python scripts/fetch_release_models.py --repo "${{ github.repository }}" --tag "$REL_TAG" --out models
+            if python scripts/fetch_release_models.py --verify --out models; then
+              MODEL_SOURCE="release:${REL_TAG}"
+            fi
+          fi
+
+          if [ -z "$MODEL_SOURCE" ]; then
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+            python scripts/download_data.py
+            if [ "$SRC_MODE" = "train_full" ]; then
+              python src/train_supervised.py --no-ablation --no-mlflow
+              MODEL_SOURCE="trained_full"
+            else
+              python src/train_supervised.py --fast --no-ablation --no-mlflow
+              MODEL_SOURCE="trained_fast"
+            fi
+            python scripts/fetch_release_models.py --verify --out models
+          fi
+
+          MODEL_VERSION="$(python -c "import json; print(json.load(open('models/model_info.json', encoding='utf-8'))['model_version'])")"
+          echo "source=${MODEL_SOURCE}" >> "$GITHUB_OUTPUT"
+          echo "model_version=${MODEL_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Tính metadata OCI cho GHCR
+        id: meta
+        run: |
+          OWNER_LC="${GITHUB_REPOSITORY_OWNER,,}"
+          SHORT_SHA="$(git rev-parse --short=7 HEAD)"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MODEL_TAG="$(echo '${{ steps.models.outputs.model_version }}' | tr -c 'A-Za-z0-9._-' '-' | sed 's/^-*//;s/-*$//')"
+          echo "image=ghcr.io/${OWNER_LC}/car-price-api" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "head_sha=${HEAD_SHA}" >> "$GITHUB_OUTPUT"
+          echo "model_tag=${MODEL_TAG:-unknown}" >> "$GITHUB_OUTPUT"
+
+      - name: Cài đặt Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build candidate image để kiểm tra thực tế
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: car-price-api:cd-test
+          build-args: |
+            IMAGE_SOURCE=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test API + Web trong container Docker
+        run: |
+          docker run -d --name cd-smoke -p 18000:8000 car-price-api:cd-test
+          python scripts/smoke_test_container.py --base-url http://127.0.0.1:18000 --timeout 120
+
+      - name: Dọn dẹp container smoke test
+        if: always()
+        run: |
+          if [ "${{ job.status }}" != "success" ]; then
+            docker logs --tail 80 cd-smoke || true
+          fi
+          docker rm -f cd-smoke || true
+
+      - name: Đăng nhập GitHub Container Registry (GHCR)
+        if: github.event_name != 'workflow_dispatch' || inputs.push_image
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Đẩy image đã kiểm chứng lên GHCR
+        if: github.event_name != 'workflow_dispatch' || inputs.push_image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            IMAGE_SOURCE=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          tags: |
+            ${{ steps.meta.outputs.image }}:latest
+            ${{ steps.meta.outputs.image }}:sha-${{ steps.meta.outputs.short_sha }}
+            ${{ steps.meta.outputs.image }}:model-${{ steps.meta.outputs.model_tag }}
+
+      - name: Gọi Deploy Webhook (tùy chọn)
+        if: github.event_name != 'workflow_dispatch' || inputs.push_image
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_WEBHOOK_URL" ]; then
+            echo "Chưa cấu hình secret DEPLOY_WEBHOOK_URL -> bỏ qua bước kích hoạt hạ tầng ngoài."
+            exit 0
+          fi
+          PAYLOAD="$(python -c "import json; print(json.dumps({'image': '${{ steps.meta.outputs.image }}:sha-${{ steps.meta.outputs.short_sha }}', 'sha': '${{ steps.meta.outputs.head_sha }}', 'model_version': '${{ steps.models.outputs.model_version }}'}))")"
+          curl -fsSL -X POST -H "Content-Type: application/json" -d "$PAYLOAD" "$DEPLOY_WEBHOOK_URL"
+
+      - name: Ghi tóm tắt CD
+        run: |
+          {
+            echo "## Kết quả CD (Continuous Delivery)"
+            echo "- **Image:** \`${{ steps.meta.outputs.image }}\`"
+            echo "- **Tags:** \`latest\`, \`sha-${{ steps.meta.outputs.short_sha }}\`, \`model-${{ steps.meta.outputs.model_tag }}\`"
+            echo "- **Nguồn mô hình:** \`${{ steps.models.outputs.source }}\`"
+            echo "- **Phiên bản mô hình:** \`${{ steps.models.outputs.model_version }}\`"
+            echo "- **Smoke test container:** Đạt 7/7 bước (\`/health\`, React SPA, \`/api/meta\`, \`/api/predict\`, HTTP 422, \`/api/recommend\`, \`/car-images/\`, \`/api/monitoring\`)"
+          } >> "$GITHUB_STEP_SUMMARY"

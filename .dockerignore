@@ -8,7 +8,7 @@ logs
 tests
 .pytest_cache
 .ruff_cache
-Data/images
+Data/images/review.html
 Data/external
 Data/processed/*
 !Data/processed/clean.csv

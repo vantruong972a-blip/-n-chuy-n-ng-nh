@@ -198,15 +198,21 @@ Biến môi trường (xem `frontend/.env.example`): `VITE_BACKEND_URL` (địa 
 ## 11. Giám sát
 Log ở `logs/` (`predictions.jsonl`, `errors.jsonl`, `feedback.jsonl`). **Data drift** đo bằng PSI (>0,2 là dấu hiệu, cần ≥30 yêu cầu; cột nhiều giá trị được gộp 15 giá trị phổ biến + "khác"; trường bỏ trống không tính). **Concept drift** chỉ đánh giá được khi có nhãn thực tế qua `/api/feedback`; data drift không đồng nghĩa concept drift.
 
-## 12. Docker, kiểm thử, CI
+## 12. Docker, kiểm thử, CI/CD
 ```powershell
 python src\train_supervised.py                    # cần có models\ trước khi build
-docker build -t car-price-api .                    # build nhiều giai đoạn: Node build frontend, rồi đóng vào ảnh Python
+docker build -t car-price-api .                    # build nhiều giai đoạn: Node 22 slim build frontend, rồi đóng vào ảnh Python
 docker compose up --build                          # API (8000) + MLflow UI (5000)
 python -m pytest -q                                # kiểm thử (dùng python -m để đúng môi trường)
-ruff check src app tests --select E9,F --ignore F401
+ruff check src app tests scripts --select E9,F --ignore F401
 ```
-`tests/` kiểm tra: dữ liệu thật (≥10.000 dòng, giá/năm/km hợp lệ, không trùng, báo cáo làm sạch khớp), quy tắc làm sạch trên bảng dựng tay, chia nhóm không rò rỉ, đặc trưng phái sinh, huấn luyện 3 mô hình, chọn theo validation, lưu/nạp mô hình, cổng triển khai, lưu bản cũ, API (thiếu/sai/ngoài phạm vi), MLflow (tham số, chỉ số, artifact, mô hình). Các test huấn luyện dùng mẫu con 3.000 dòng thật và thư mục tạm, không đụng `models/` và `reports/` thật. CI chạy ruff, import, tải/đối chiếu dữ liệu và pytest; job `frontend` chạy `npm install`, ESLint và build.
+`tests/` kiểm tra: dữ liệu thật (≥10.000 dòng, giá/năm/km hợp lệ, không trùng, báo cáo làm sạch khớp), quy tắc làm sạch trên bảng dựng tay, chia nhóm không rò rỉ, đặc trưng phái sinh, huấn luyện 3 mô hình, chọn theo validation, lưu/nạp mô hình, cổng triển khai, lưu bản cũ, API (thiếu/sai/ngoài phạm vi), MLflow (tham số, chỉ số, artifact, mô hình), và quy trình CD. Các test huấn luyện dùng mẫu con 3.000 dòng thật và thư mục tạm, không đụng `models/` và `reports/` thật. CI chạy ruff, import, tải/đối chiếu dữ liệu và pytest; job `frontend` chạy `npm install`, ESLint và build.
+
+**CD (`.github/workflows/cd.yml`):** tự động chạy sau khi CI trên `main` xanh (hoặc kích hoạt tay qua `workflow_dispatch`):
+1. Tải bộ mô hình từ GitHub Release tag `models-latest` (nếu có); nếu chưa có, tự động fallback chạy `python src/train_supervised.py --fast --no-ablation --no-mlflow` trên runner. Có thể đóng gói bộ `models/` chất lượng đầy đủ trên máy bằng `python scripts/fetch_release_models.py --pack models.tar.gz` rồi tải lên Release tag `models-latest`.
+2. Build Docker image, chạy container thật và kiểm tra 7 bước bằng `scripts/smoke_test_container.py` (`/health`, giao diện React SPA, `/api/meta`, `/api/predict`, chặn HTTP 422, `/api/recommend` + `/car-images/`, `/api/monitoring`).
+3. Chỉ khi smoke test đạt, pipeline mới đẩy image lên **GitHub Container Registry (GHCR)**: `ghcr.io/vantruong972a-blip/car-price-api:latest` (kèm tag `sha-<commit>` và `model-<version>`). Chạy ngay ở bất kỳ máy nào có Docker: `docker run -p 8000:8000 ghcr.io/vantruong972a-blip/car-price-api:latest`.
+4. Nếu cấu hình secret `DEPLOY_WEBHOOK_URL` trên GitHub, bước cuối sẽ tự động gửi `POST` thông báo image mới để kích hoạt triển khai lên server/cloud ngoài.
 
 ## 13. Hạn chế
 - Giá rao ≠ giá giao dịch; dữ liệu ~2022 nên không phản ánh thị trường hiện nay; không dùng để ra quyết định mua bán thực.
