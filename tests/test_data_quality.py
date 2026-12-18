@@ -18,7 +18,10 @@ def test_raw_files_unchanged_checksum():
 
 def test_enough_real_records(cleaned):
     assert len(cleaned) >= 10_000
-    assert set(cleaned["source"]) == {"bonbanh", "chotot"}
+    assert set(cleaned["source"]) == {"bonbanh", "chotot", "bonbanh_2023", "bonbanh_2024_2025"}
+    assert (cleaned["year"] == 2023).sum() >= 1000
+    assert (cleaned["year"] == 2024).sum() >= 1000
+    assert (cleaned["year"] == 2025).sum() >= 1000
     assert quality_checks(cleaned) == []
 
 
@@ -82,5 +85,12 @@ def test_cleaning_rules_on_small_hand_made_frame():
 def test_province_parsing_and_normalisation():
     assert data_sources.province_from_url("https://xe.chotot.com/mua-ban-oto-cu-sdca1-quan-8-tp-ho-chi-minh/9.htm#px=1") == "tp-ho-chi-minh"
     assert data_sources.province_from_url("https://x/mua-ban-oto-cu-sdca1-thi-xa-di-an-binh-duong/9.htm") == "binh-duong"
+    assert data_sources.province_from_address("18 Phan Văn Trị, P.7, Quận Gò Vấp. TP HCM") == "tp-ho-chi-minh"
+    assert data_sources.province_from_address("807 Giải Phóng - Hoàng Mai Hà Nội") == "ha-noi"
+    assert data_sources.parse_vnd_price("4 Tỷ 286 Triệu") == 4_286_000_000
+    assert data_sources.parse_vnd_price("885 Triệu") == 885_000_000
     assert data_sources.norm_model("C Class") == "c" and data_sources.norm_brand("Mercedes Benz") == "mercedes-benz"
     assert data_sources.norm_brand("Mercedes") == "mercedes-benz"
+    assert data_sources.norm_brand("Rolls Royce") == "rolls-royce"
+    assert data_sources.norm_brand("Lynk Co") == "lynk & co"
+    assert data_sources.norm_model("Khác") == "other"

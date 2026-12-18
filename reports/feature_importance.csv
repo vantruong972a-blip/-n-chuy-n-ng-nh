@@ -1,52 +1,52 @@
 model,feature,kind,rmse_increase_vnd,std
-linear_regression,[nhóm] định danh xe (brand+model+variant+body_type),group,1017310090.2971433,27266832.765457474
-linear_regression,brand,column,863006100.9240698,16704496.676129006
-linear_regression,model,column,657869639.4687151,7248777.889938485
-linear_regression,[nhóm] mức sử dụng (year+mileage_km),group,643881477.6811284,37745978.376704685
-linear_regression,year,column,532838527.10690194,71265703.48024571
-linear_regression,[nhóm] thông số máy (engine_capacity+transmission+fuel_type+drivetrain+seats),group,440475519.4195364,51964227.16030098
-linear_regression,engine_capacity,column,352174084.934236,13866312.348897807
-linear_regression,variant,column,174801796.6474255,12772219.207666783
-linear_regression,body_type,column,58117474.48745704,7016415.923853328
-linear_regression,transmission,column,42118957.531169534,15390825.16691098
-linear_regression,mileage_km,column,21592130.085701425,1733864.0293325607
-linear_regression,origin,column,10938700.407174865,2745725.7143731415
-linear_regression,drivetrain,column,9940382.147319317,1836559.4995753884
-linear_regression,[nhóm] thị trường (origin+province),group,6902333.819218516,2642733.6673234766
-linear_regression,seats,column,2382354.7865436473,387364.0319812506
-linear_regression,province,column,-1681896.2648518085,494665.9699838671
-linear_regression,fuel_type,column,-3929481.9794156947,7119116.545124703
-random_forest,[nhóm] thông số máy (engine_capacity+transmission+fuel_type+drivetrain+seats),group,1153537110.468356,20359650.71585872
-random_forest,engine_capacity,column,935478166.3858509,6774799.584236989
-random_forest,[nhóm] mức sử dụng (year+mileage_km),group,783549792.3706566,17826911.058034644
-random_forest,year,column,675143059.7189655,74894838.64142947
-random_forest,transmission,column,434696064.2897861,125860811.59087774
-random_forest,[nhóm] định danh xe (brand+model+variant+body_type),group,403462619.16904545,8345132.777419134
-random_forest,brand,column,250834425.0831584,13754366.757996466
-random_forest,[nhóm] thị trường (origin+province),group,222402857.33325684,36612138.54975309
-random_forest,drivetrain,column,185473958.44020078,3012773.2654354232
-random_forest,origin,column,185096778.15949,10612705.723403228
-random_forest,mileage_km,column,80331177.2711647,7096444.430001378
-random_forest,body_type,column,66642118.49354545,8911163.786061164
-random_forest,variant,column,63566797.46573961,1695918.0667666413
-random_forest,model,column,56494770.73176714,1473986.4287787578
-random_forest,fuel_type,column,53870286.76708031,23810645.586472258
-random_forest,seats,column,23717559.428862255,915128.0464897265
-random_forest,province,column,19295774.16179188,5319888.692374073
-xgboost,[nhóm] thông số máy (engine_capacity+transmission+fuel_type+drivetrain+seats),group,1103129053.5917723,30767067.448655665
-xgboost,engine_capacity,column,879249684.1264416,14255924.017406777
-xgboost,[nhóm] mức sử dụng (year+mileage_km),group,754803133.4067796,13483942.625397315
-xgboost,[nhóm] định danh xe (brand+model+variant+body_type),group,617853822.1298705,10653665.873018429
-xgboost,year,column,606076892.3521748,68282436.50979158
-xgboost,brand,column,458724430.825785,10454466.20727495
-xgboost,transmission,column,379271912.1753664,114730085.82728344
-xgboost,[nhóm] thị trường (origin+province),group,271733904.42389405,61603634.4406011
-xgboost,origin,column,243055697.38007644,18747204.380077105
-xgboost,drivetrain,column,232244238.6336751,17022964.70614077
-xgboost,mileage_km,column,136318318.07631108,37063089.23113153
-xgboost,body_type,column,76843616.0623085,5469429.621772302
-xgboost,variant,column,73436544.24770403,2955870.1956573348
-xgboost,model,column,73147344.1903795,3073785.573367039
-xgboost,seats,column,58982035.45175394,928362.9869189035
-xgboost,fuel_type,column,27258453.22016104,17398594.642513044
-xgboost,province,column,-8681273.653162003,18137454.83592335
+linear_regression,[nhóm] định danh xe (brand+model+variant+body_type),group,1507395292.4136932,55437042.23456249
+linear_regression,brand,column,1460538106.2622664,16371950.075073939
+linear_regression,[nhóm] mức sử dụng (year+mileage_km),group,1348351290.1180322,27256083.048858233
+linear_regression,year,column,1163115258.2525768,44928216.9439071
+linear_regression,[nhóm] thông số máy (engine_capacity+transmission+fuel_type+drivetrain+seats),group,656130017.5800424,38980057.52574134
+linear_regression,engine_capacity,column,586957019.8183006,36561154.1036236
+linear_regression,model,column,441520359.0382026,6767648.786173321
+linear_regression,transmission,column,91995140.23709637,49623279.59756048
+linear_regression,mileage_km,column,83154430.19224542,16857130.464299392
+linear_regression,body_type,column,75471477.04943527,2452232.32495793
+linear_regression,variant,column,74187141.07592712,29832617.524263598
+linear_regression,[nhóm] thị trường (origin+province),group,56848225.03171176,14581826.768795377
+linear_regression,drivetrain,column,45867494.147030056,17792172.418237388
+linear_regression,province,column,34478617.33111173,1591460.971420796
+linear_regression,origin,column,17846732.154560346,2588183.811852082
+linear_regression,fuel_type,column,10180739.946507812,27786147.910499368
+linear_regression,seats,column,-1486302.9212997754,1540744.208533109
+random_forest,[nhóm] thông số máy (engine_capacity+transmission+fuel_type+drivetrain+seats),group,1522569596.0081613,47253967.189531416
+random_forest,engine_capacity,column,1197738664.5863607,41495672.33190277
+random_forest,[nhóm] mức sử dụng (year+mileage_km),group,1068098386.4026197,29490045.303644367
+random_forest,year,column,1058802158.1137619,4218980.643156376
+random_forest,transmission,column,706289780.0332091,231573750.5584838
+random_forest,[nhóm] thị trường (origin+province),group,526465832.2237871,142221452.02347732
+random_forest,[nhóm] định danh xe (brand+model+variant+body_type),group,509025784.239381,15464662.89236967
+random_forest,drivetrain,column,492600879.8716614,11996510.067537602
+random_forest,origin,column,488214020.1295183,26146680.44414673
+random_forest,brand,column,404352615.2783783,18237661.622641932
+random_forest,model,column,94337497.89445722,546903.1991807215
+random_forest,mileage_km,column,74672904.21379144,25410607.96600342
+random_forest,fuel_type,column,71741893.34500706,21079560.981452983
+random_forest,seats,column,50166850.933830224,19614418.213789105
+random_forest,variant,column,36696702.943760395,5583438.375333506
+random_forest,body_type,column,34703915.190572105,15961566.231758833
+random_forest,province,column,13580665.290875435,8566082.884882184
+xgboost,[nhóm] thông số máy (engine_capacity+transmission+fuel_type+drivetrain+seats),group,1510492358.3886786,34676754.87053736
+xgboost,engine_capacity,column,1234282666.008382,48471195.2149666
+xgboost,[nhóm] mức sử dụng (year+mileage_km),group,1187392504.01735,55002523.341784336
+xgboost,year,column,1138789770.9112475,28580681.20374778
+xgboost,[nhóm] định danh xe (brand+model+variant+body_type),group,797806181.2979716,33766789.123122394
+xgboost,[nhóm] thị trường (origin+province),group,681624883.0552057,162459128.91381568
+xgboost,transmission,column,654166845.2310462,226310683.6435574
+xgboost,brand,column,649970518.1572096,26600076.210695818
+xgboost,origin,column,640343704.304426,36617642.38016335
+xgboost,drivetrain,column,394267902.5289772,57520733.67945792
+xgboost,mileage_km,column,282183236.0899802,68971331.27940913
+xgboost,model,column,161662438.98369643,2974586.088707565
+xgboost,body_type,column,138358391.72938046,31353510.18943954
+xgboost,fuel_type,column,123841237.90991811,56148940.78004487
+xgboost,seats,column,120237719.84065981,43419497.10796352
+xgboost,variant,column,105115022.2952249,3654977.1483074985
+xgboost,province,column,72560026.52349381,33193517.778674927

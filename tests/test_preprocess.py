@@ -39,7 +39,7 @@ def test_feature_engineering_values_and_no_price_use():
     X = pd.DataFrame([{"brand": "toyota", "model": "vios", "year": 2018, "mileage_km": 60000},
                       {"brand": "kia", "model": "morning", "year": 2022, "mileage_km": 0}])
     F = FeatureEngineer().fit_transform(X)
-    assert F.loc[0, "car_age"] == C.REFERENCE_YEAR - 2018 and F.loc[0, "km_per_year"] == 60000 / 4
+    assert F.loc[0, "car_age"] == C.REFERENCE_YEAR - 2018 and F.loc[0, "km_per_year"] == 60000 / (C.REFERENCE_YEAR - 2018)
     assert F.loc[0, "brand_model"] == "toyota|vios" and F.loc[0, "condition"] == "used"
     assert F.loc[1, "km_reported"] == 0 and np.isnan(F.loc[1, "km_per_year"]) and F.loc[1, "condition"] == "km_unknown"
     assert "price" not in F.columns

@@ -168,22 +168,24 @@ def test_wikimedia_has_priority_over_manual_url(tmp_path):
 
 
 @pytest.mark.parametrize("title,cats,expected", [
-    ("File:2024 Kia Sorento (MQ4) Ditzingen Mobil IMG 9803.jpg", "", True),
-    ("File:Honda Prelude 2025.jpg", "", True),
-    ("File:Toyota (Innova) Zenix 2.0 V 2023 (1).jpg", "", True),
-    ("File:Mercedes-Benz W214 IAA 2023 1X7A0276.jpg", "", True),
     ("File:2026 Hyundai Ioniq 3 N Line (Europe) rear view.png", "", True),
+    ("File:Future EV MY2026.jpg", "", True),
+    ("File:Hyundai Ioniq 3.jpg", "2026 introductions", True),
+    ("File:Toyota (Innova) Zenix 2.0 V 2023 (1).jpg", "", False),
+    ("File:Mercedes-Benz W214 IAA 2023 1X7A0276.jpg", "", False),
+    ("File:2024 Kia Sorento (MQ4) Ditzingen Mobil IMG 9803.jpg", "", False),
+    ("File:Honda Prelude 2025.jpg", "", False),
     ("File:Toyota Vios 2019.jpg", "", False),
-    ("File:1988 Mazda 323 Visby November 2025 01.jpg", "", False),
     ("File:2008 Land Rover LR2 SE, rear left, 08-05-2023.jpg", "", False),
     ("File:2017 Hyundai Elantra, Windsor, Ontario, 2025-07-01.jpg", "", False),
 ])
-def test_is_post_2022_model_filter(title, cats, expected):
-    assert F.is_post_2022_model(title, cats) is expected
+def test_is_post_max_year_model_filter(title, cats, expected):
+    assert F.is_post_max_year_model(title, cats) is expected
 
 
-def test_candidate_ok_rejects_post_2022():
-    assert F.candidate_ok(page(1, "File:Toyota Innova Zenix 2023.jpg", cats="Toyota Innova"), "toyota", "innova") is None
+def test_candidate_ok_rejects_post_2025():
+    assert F.candidate_ok(page(1, "File:2026 Hyundai Ioniq 3.jpg", cats="2026 introductions"), "hyundai", "ioniq 3") is None
+    assert F.candidate_ok(page(1, "File:Toyota Innova Zenix 2023.jpg", cats="Toyota Innova"), "toyota", "innova") is not None
     assert F.candidate_ok(page(1, "File:Toyota Innova 2019.jpg", cats="Toyota Innova"), "toyota", "innova") is not None
 
 
@@ -206,3 +208,30 @@ def test_query_aliases_fallback_saves_under_original_key(tmp_path):
     assert ("mitsubishi", "jolie") in calls and ("mitsubishi", "freeca") in calls
     rows = F.read_credits(tmp_path / "img" / "CREDITS.csv")
     assert ("mitsubishi", "jolie") in rows and (tmp_path / "img" / "mitsubishi" / "jolie.jpg").is_file()
+
+
+@pytest.mark.parametrize("bad_title", [
+    "File:Dodge Caravan Taxicab.jpg",
+    "File:Abondoned Hyundai H100.jpg",
+    "File:Disposed Hyundai H100.jpg",
+    "File:2012 Foton Aumark Street Sweeper.jpg",
+    "File:Mitsubishi Fuso eCANTER Garbage Truck.jpg",
+    "File:1989 Hino Ranger FD motorhome.jpg",
+])
+def test_candidate_ok_rejects_bad_subjects(bad_title):
+    assert F.candidate_ok(page(1, bad_title, cats="Cars"), "dodge", "caravan", from_category=True, cat_tokens=["caravan", "hyundai", "foton", "fuso", "hino"]) is None
+
+
+def test_category_score_and_scaled_thumb_preference(monkeypatch):
+    modern = F._category_score("File:2022 Suzuki Carry front.jpg", "suzuki", "carry", ["suzuki", "carry"])
+    antique = F._category_score("File:1964 Suzuki Carry rear.jpg", "suzuki", "carry", ["suzuki", "carry"])
+    assert modern > antique
+
+    unscaled = page(1, "File:2022 Vinfast VF8 front view.jpg", cats="VinFast VF 8")
+    unscaled["imageinfo"][0]["thumburl"] = "https://upload.wikimedia.org/x?utm_content=thumbnail_unscaled"
+    scaled = page(2, "File:Newone - deep ocean electric SUV VinFast VF 8 001.jpg", cats="VinFast VF 8")
+    scaled["imageinfo"][0]["thumburl"] = "https://upload.wikimedia.org/y?utm_content=thumbnail"
+    monkeypatch.setattr(F, "search_category", lambda cat, limit=30: api(unscaled, scaled))
+    picked = F.pick_from_category_hints("vinfast", "vf8", cats=["VinFast VF 8"], recurse_subcats=False)
+    assert picked is not None and picked["title"] == "File:Newone - deep ocean electric SUV VinFast VF 8 001.jpg"
+

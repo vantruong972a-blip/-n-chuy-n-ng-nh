@@ -1,8 +1,8 @@
-"""Danh mục dòng xe và phiên bản tham khảo từ năm 2022 trở về trước cho trang định giá.
+"""Danh mục dòng xe và phiên bản tham khảo từ năm 2025 trở về trước cho trang định giá.
 
 Kết hợp các dòng xe và phiên bản đã có trong dữ liệu huấn luyện (ưu tiên đứng trước để khớp đúng tên cột
-của mô hình đã train) với danh mục tham khảo <= 2022 trong `car_catalog_2022.json`. Không dùng để huấn luyện
-hay thay đổi mô hình; hãng không có mẫu xe trước/đến 2022 giữ danh sách dòng xe rỗng.
+của mô hình đã train) với danh mục tham khảo <= 2025 trong `car_catalog_2025.json`. Không dùng để huấn luyện
+hay thay đổi mô hình; hãng không có mẫu xe trước/đến 2025 giữ danh sách dòng xe rỗng.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from typing import Dict, List, Optional, Tuple
 
 import pandas as pd
 
-CATALOG_PATH = Path(__file__).resolve().parent / "car_catalog_2022.json"
+CATALOG_PATH = Path(__file__).resolve().parent / "car_catalog_2025.json"
 PLACEHOLDER_MODELS = {"other", "khac", "khác"}
 
 _CATALOG_CACHE: Dict[str, dict] = {}
@@ -99,7 +99,7 @@ def build_valuation_catalog(
 
     - Giữ nguyên mọi hãng mà mô hình đang hỗ trợ trong reference_stats.json.
     - Với mỗi hãng không nằm trong `empty_brands`: ghép theo thứ tự ưu tiên
-      (1) model trong reference_stats.json -> (2) model trong clean.csv -> (3) model <= 2022 trong catalog JSON.
+      (1) model trong reference_stats.json -> (2) model trong clean.csv -> (3) model <= 2025 trong catalog JSON.
     - Loại bỏ giá trị đại diện ('other', 'khac', 'khác') khỏi gợi ý dòng xe.
     """
     cat = load_catalog(catalog_path)
@@ -157,7 +157,7 @@ def build_valuation_catalog(
         model_variants[brand] = mv
 
     return {
-        "max_year": int(cat.get("max_year", 2022)),
+        "max_year": int(cat.get("max_year", 2025)),
         "brand_models": brand_models,
         "model_variants": model_variants,
     }

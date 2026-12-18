@@ -40,7 +40,12 @@ CB_NUM_W = {"log_price": 0.40, "year": 0.25, "log_km": 0.15, "engine_capacity": 
 CB_NUM_TAU = {"log_price": 0.6, "year": 0.8, "log_km": 1.0, "engine_capacity": 1.0, "seats": 1.0}
 CB_CAT_SHARE = 0.6        # tỷ trọng phần phân loại khi hồ sơ có cả phần phân loại lẫn phần số
 MAX_LIKED = 5
-SOURCE_VI = {"bonbanh": "Bonbanh", "chotot": "Chợ Tốt"}
+SOURCE_VI = {
+    "bonbanh": "Bonbanh",
+    "chotot": "Chợ Tốt",
+    "bonbanh_2023": "Bonbanh (2023)",
+    "bonbanh_2024_2025": "Bonbanh (2024–2025)",
+}
 
 
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp")

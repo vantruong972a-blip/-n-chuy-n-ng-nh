@@ -45,7 +45,7 @@ API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "CarPriceMLOpsStudentProject/1.0 (educational project; image illustrations with attribution)"
 THUMB_WIDTH = 640
 MIN_WIDTH = 800                      # ảnh gốc tối thiểu, để thumbnail 640 px không bị phóng to
-MAX_MODEL_YEAR = 2022                # phạm vi đề tài chỉ tới năm 2022
+MAX_MODEL_YEAR = 2025                # phạm vi dữ liệu tới năm 2025
 RELAXED = False                      # --relaxed: nới lỏng tên liền kề, mô tả ảnh, tỷ lệ, số kết quả (giấy phép và từ khóa tiêu đề vẫn giữ)
 ASPECT_RANGE = (1.2, 2.3)            # ảnh ngang (ngoại thất xe), loại ảnh dọc/vuông
 CREDIT_FIELDS = ["brand", "model", "file", "title", "author", "license", "license_url", "source_url"]
@@ -70,11 +70,158 @@ QUERY_ALIASES: Dict[tuple, List[tuple]] = {
     ("mekong", "pronto"): [("mekong", "pronto"), ("pyeonghwa", "ppeokkugi"), ("shuguang", "dawn")],
     ("mekong", "premio"): [("mekong", "premio"), ("pyeonghwa", "ppeokkugi")],
     ("peugeot", "107"): [("peugeot", "107")],
+    ("vinfast", "herio"): [("vinfast", "vf e34")],
+    ("vinfast", "herio green"): [("vinfast", "vf e34")],
+    ("mitsubishi", "xfc"): [("mitsubishi", "xforce")],
+    ("teraco", "tera v"): [("teraco", "tera-v")],
 }
 
-# Danh mục Wikimedia Commons trực tiếp (bỏ qua CirrusSearch hay bị quá tải), dùng cho các dòng thiếu/cần làm mới đời <= 2022.
+# Danh mục Wikimedia Commons trực tiếp (bỏ qua CirrusSearch hay bị quá tải), dùng cho các dòng thiếu/cần làm mới đời <= 2025.
 CATEGORY_HINTS: Dict[tuple, List[str]] = {
-    # Dòng xe còn thiếu hoặc cần ảnh chuẩn hơn
+    # Dòng xe đời 2023-2025 và các dòng còn thiếu
+    ("ford", "territory"): ["Ford Territory (China)", "Ford Equator Sport", "Ford Territory"],
+    ("toyota", "veloz"): ["Toyota Veloz", "Toyota Avanza (W100)"],
+    ("toyota", "yaris cross"): ["Toyota Yaris Cross (AC200)", "Toyota Yaris Cross"],
+    ("vinfast", "vf3"): ["VinFast VF 3"],
+    ("vinfast", "vf5"): ["VinFast VF 5"],
+    ("vinfast", "vf6"): ["VinFast VF 6"],
+    ("vinfast", "vf7"): ["VinFast VF 7"],
+    ("vinfast", "vf8"): ["VinFast VF 8"],
+    ("vinfast", "vf9"): ["VinFast VF 9"],
+    ("vinfast", "limo green"): ["VinFast Limo Green"],
+    ("vinfast", "herio"): ["VinFast VF e34"],
+    ("vinfast", "herio green"): ["VinFast VF e34"],
+    ("volkswagen", "viloran"): ["Volkswagen Viloran"],
+    ("volkswagen", "teramont x"): ["Volkswagen Teramont X", "Volkswagen Atlas Cross Sport"],
+    ("volkswagen", "t cross"): ["Volkswagen T-Cross"],
+    ("volkswagen", "touareg"): ["Volkswagen Touareg"],
+    ("volkswagen", "virtus"): ["Volkswagen Virtus"],
+    ("hyundai", "stargazer"): ["Hyundai Stargazer"],
+    ("hyundai", "custin"): ["Hyundai Custo", "Hyundai Custin"],
+    ("hyundai", "venue"): ["Hyundai Venue"],
+    ("hyundai", "palisade"): ["Hyundai Palisade"],
+    ("hyundai", "ioniq 5"): ["Hyundai Ioniq 5"],
+    ("hyundai", "porter"): ["Hyundai Porter"],
+    ("hyundai", "hd"): ["Hyundai Mighty", "Hyundai HD"],
+    ("hyundai", "h 100"): ["Hyundai Porter", "Hyundai Grace"],
+    ("hyundai", "libero"): ["Hyundai Libero"],
+    ("hyundai", "grace"): ["Hyundai Grace"],
+    ("hyundai", "xcent"): ["Hyundai Xcent"],
+    ("mg", "5"): ["MG 5 (second generation)", "MG 5"],
+    ("mg", "7"): ["MG 7 (second generation)", "MG 7"],
+    ("mg", "g50"): ["Maxus G50", "MG G50"],
+    ("mg", "rx5"): ["Roewe RX5", "MG RX5"],
+    ("mitsubishi", "xforce"): ["Mitsubishi Xforce"],
+    ("mitsubishi", "xfc"): ["Mitsubishi Xforce"],
+    ("mitsubishi", "canter"): ["Mitsubishi Fuso Canter", "Fuso Canter"],
+    ("mitsubishi", "montero"): ["Mitsubishi Pajero", "Mitsubishi Montero"],
+    ("mitsubishi", "grunder"): ["Mitsubishi Galant (ninth generation)", "Mitsubishi Galant", "Mitsubishi Grunder"],
+    ("kia", "frontier"): ["Kia Bongo III", "Kia Bongo", "Kia K2700"],
+    ("kia", "k3000s"): ["Kia Bongo III", "Kia Bongo", "Kia K3000"],
+    ("kia", "k2700"): ["Kia Bongo III", "Kia Bongo", "Kia K2700"],
+    ("kia", "bongo"): ["Kia Bongo III", "Kia Bongo"],
+    ("kia", "ray"): ["Kia Ray"],
+    ("suzuki", "super carry truck"): ["Suzuki Carry"],
+    ("suzuki", "carry"): ["Suzuki Carry"],
+    ("suzuki", "jimny"): ["Suzuki Jimny (fourth generation)", "Suzuki Jimny"],
+    ("suzuki", "fronx"): ["Suzuki Fronx"],
+    ("suzuki", "baleno"): ["Suzuki Baleno (WB)", "Suzuki Baleno"],
+    ("nissan", "kicks"): ["Nissan Kicks"],
+    ("nissan", "primera"): ["Nissan Primera"],
+    ("mercedes-benz", "eqs"): ["Mercedes-Benz V297", "Mercedes-Benz EQS"],
+    ("mercedes-benz", "eqb"): ["Mercedes-Benz X243", "Mercedes-Benz EQB"],
+    ("mercedes-benz", "eqe"): ["Mercedes-Benz V295", "Mercedes-Benz EQE"],
+    ("geely", "monjaro"): ["Geely Xingyue L", "Geely Monjaro"],
+    ("geely", "coolray"): ["Geely Binyue", "Geely Coolray"],
+    ("geely", "ex5"): ["Geely Galaxy E5", "Geely EX5"],
+    ("omoda", "c5"): ["Chery Omoda 5", "Omoda 5"],
+    ("jaecoo", "j7"): ["Chery Tansuo 06", "Jaecoo J7", "Jaecoo 7"],
+    ("lynk & co", "01"): ["Lynk & Co 01"],
+    ("lynk & co", "03"): ["Lynk & Co 03"],
+    ("lynk & co", "06"): ["Lynk & Co 06"],
+    ("skoda", "kushaq"): ["Škoda Kushaq", "Skoda Kushaq"],
+    ("skoda", "kodiaq"): ["Škoda Kodiaq", "Skoda Kodiaq"],
+    ("skoda", "slavia"): ["Škoda Slavia", "Skoda Slavia"],
+    ("skoda", "karoq"): ["Škoda Karoq", "Skoda Karoq"],
+    ("porsche", "taycan"): ["Porsche Taycan"],
+    ("volvo", "ec40"): ["Volvo C40", "Volvo EC40"],
+    ("subaru", "wrx"): ["Subaru WRX"],
+    ("subaru", "crosstrek"): ["Subaru Crosstrek", "Subaru XV"],
+    ("subaru", "brz"): ["Subaru BRZ"],
+    ("mclaren", "650s"): ["McLaren 650S"],
+    ("mclaren", "765lt"): ["McLaren 765LT"],
+    ("lamborghini", "aventador"): ["Lamborghini Aventador"],
+    ("byd", "seal 5"): ["BYD Destroyer 05", "BYD Seal 05"],
+    ("byd", "sealion 6"): ["BYD Song Plus", "BYD Seal U"],
+    ("byd", "sealion 8"): ["BYD Tang"],
+    ("byd", "han"): ["BYD Han"],
+    ("byd", "seal"): ["BYD Seal"],
+    ("byd", "atto 3"): ["BYD Yuan Plus", "BYD Atto 3"],
+    ("byd", "m6"): ["BYD e6", "BYD Song Max"],
+    ("wuling", "bingo"): ["Wuling Binguo", "Wuling Bingo"],
+    ("hongqi", "e hs9"): ["Hongqi E-HS9"],
+    ("hongqi", "h9"): ["Hongqi H9"],
+    ("haval", "jolion"): ["Haval Jolion"],
+    ("gac", "m8"): ["GAC Trumpchi M8", "GAC Trumpchi GM8", "Trumpchi M8", "GAC M8"],
+    ("gac", "m6"): ["Trumpchi M6", "GAC M6"],
+    ("tank", "300"): ["Tank 300"],
+    ("tank", "500"): ["Tank 500"],
+    ("bestune", "xiaoma"): ["Bestune Pony"],
+    ("audi", "e tron gt"): ["Audi e-tron GT"],
+    ("audi", "s8"): ["Audi S8"],
+    ("audi", "q6"): ["Audi Q6"],
+    ("mini", "countryman"): ["Mini Countryman"],
+    ("mini", "convertible"): ["Mini Convertible", "Mini Cabrio"],
+    ("iveco", "daily"): ["Iveco Daily"],
+    ("jrd", "daily"): ["Iveco Daily"],
+    ("isuzu", "npr"): ["Isuzu Elf", "Isuzu N-Series"],
+    ("isuzu", "nmr"): ["Isuzu Elf", "Isuzu N-Series"],
+    ("isuzu", "frr"): ["Isuzu Forward", "Isuzu F-Series"],
+    ("isuzu", "fvm"): ["Isuzu Forward", "Isuzu F-Series"],
+    ("hino", "500"): ["Hino Ranger", "Hino 500"],
+    ("hino", "300"): ["Hino Dutro", "Hino 300"],
+    ("gaz", "gazele"): ["GAZelle", "GAZelle Next"],
+    ("gaz", "gazelle"): ["GAZelle", "GAZelle Next"],
+    ("gaz", "3308"): ["GAZ-3308"],
+    ("dongben", "srm x30"): ["Jinbei Haise X30", "SRM X30"],
+    ("thaco", "ollin"): ["Foton Ollin"],
+    ("thaco", "forland"): ["Foton Forland"],
+    ("thaco", "auman"): ["Foton Auman"],
+    ("thaco", "aumark"): ["Foton Aumark"],
+    ("thaco", "foton"): ["Foton Aumark", "Foton Ollin"],
+    ("thaco", "frontier"): ["Kia Bongo III", "Kia Bongo"],
+    ("thaco", "frontier van"): ["Kia Bongo III", "Kia Bongo"],
+    ("brilliance", "v7"): ["Brilliance V7"],
+    ("baic", "q7"): ["Changhe Q7", "BAIC Q7"],
+    ("daewoo", "winstorm"): ["Daewoo Winstorm", "Chevrolet Captiva"],
+    ("daewoo", "novus"): ["Tata Daewoo Novus"],
+    ("ford", "f350"): ["Ford F-350"],
+    ("mazda", "cx7"): ["Mazda CX-7"],
+    ("mazda", "tribute"): ["Mazda Tribute"],
+    ("peugeot", "rcz"): ["Peugeot RCZ"],
+    ("peugeot", "605"): ["Peugeot 605"],
+    ("renault", "megane"): ["Renault Mégane"],
+    ("citroen", "ds3"): ["DS 3", "Citroën DS3"],
+    ("maserati", "granturismo"): ["Maserati GranTurismo"],
+    ("maserati", "mc20"): ["Maserati MC20"],
+    ("ferrari", "sf90 stradale"): ["Ferrari SF90 Stradale"],
+    ("aston martin", "rapide"): ["Aston Martin Rapide"],
+    ("infiniti", "g37"): ["Infiniti G37"],
+    ("lexus", "lc"): ["Lexus LC"],
+    ("lexus", "rc"): ["Lexus RC"],
+    ("jeep", "grand cherokee"): ["Jeep Grand Cherokee"],
+    ("bmw", "m5"): ["BMW M5"],
+    ("hummer", "h2"): ["Hummer H2"],
+    ("pontiac", "solstice"): ["Pontiac Solstice"],
+    ("dodge", "caravan"): ["Dodge Grand Caravan", "Dodge Caravan"],
+    ("toyota", "starlet"): ["Toyota Starlet"],
+    ("chevrolet", "express"): ["Chevrolet Express"],
+    ("proton", "wira"): ["Proton Wira"],
+    ("daihatsu", "feroza"): ["Daihatsu Feroza"],
+    ("samsung", "sm5"): ["Renault Samsung SM5"],
+    ("lifan", "320"): ["Lifan 320"],
+    ("changan", "cx20"): ["Changan CX20"],
+    # Dòng xe cũ đã bổ sung hint trước đó
     ("tobe", "mcar"): ["Geely LC", "Tobe M'car"],
     ("baic", "beijing x7"): ["Beijing X7"],
     ("mitsubishi", "jolie"): ["Mitsubishi Freeca"],
@@ -119,7 +266,8 @@ LICENSE_BAD = re.compile(r"\b(NC|ND)\b", re.I)
 BAD_WORDS = re.compile(
     r"\b(interior|engine|dashboard|cockpit|logo|badge|emblem|wheel|rim|headlight|taillight|tail light|detail|seat|steering|trunk|boot|"
     r"sketch|drawing|illustration|render|crash|accident|wreck|burnt|toy|model car|scale model|diecast|lego|poster|brochure|advertis|"
-    r"sign|plate|key|remote|gearbox|speedometer|odometer|chassis|undercarriage|taxi|police|ambulance|ambulans|fire|"
+    r"sign|plate|key|remote|gearbox|speedometer|odometer|chassis|undercarriage|taxi|taxicab|police|ambulance|ambulans|fire|"
+    r"abandoned|abondoned|disposed|sweeper|garbage|motorhome|generator|tranzam|"
     r"handle|door handle|frost|frosty|frozen|ice|icy|snow flake|mirror|grille|grill|bumper|lamp|hood|bonnet|antenna|fuel cap|"
     r"window|windscreen|windshield|roof rack|sticker|close-up|closeup|macro|part|parts|spoiler|exhaust|tyre|tire|pedal|lever|knob|button|display|screen|badge|"
     r"motorcycle|motorbike|bike|rally|racing|race|dtm|wrc|concept|prototype|limousine|jujutsu|anime|itasha|ustv|"
@@ -129,20 +277,20 @@ BAD_DESC = re.compile(
     r"\b(interior|engine|dashboard|cockpit|wheel|rim|headlight|taillight|tail light|seat|steering|handle|frost|frozen|"
     r"motorcycle|motorbike|rally|racing|race car|dtm|wrc|concept car|prototype|close-up|closeup|macro)\b", re.I)
 
-POST_2022_MODEL = re.compile(
-    r"\b(?:IAA|EMS|Auto\s*Z[üu]rich|Automesse|Autofr[üu]hling|AMA\s+Marbach)\b[^\n]*?\b202[3-9]\b"
-    r"|\b(?:W214|B9|Zenix|Ioniq\s*3|Explorer\s*EV|e-3008|5008\s*C|Colt\s+Hybrid)\b"
-    r"|(?:File:\s*|\bModel\s+|\bMY)202[3-9]\b"
-    r"|\b202[3-9]\s+(?:Model|Facelift|Hybrid|EV|N\s*Line)\b"
-    r"|\(\s*(?:MY)?202[3-9]\s*\)",
+POST_2025_MODEL = re.compile(
+    r"\b(?:IAA|EMS|Auto\s*Z[üu]rich|Automesse|Autofr[üu]hling|AMA\s+Marbach)\b[^\n]*?\b202[6-9]\b"
+    r"|\bIoniq\s*3\b"
+    r"|(?:File:\s*|\bModel\s+|\bMY)202[6-9]\b"
+    r"|\b202[6-9]\s+(?:Model|Facelift|Hybrid|EV|N\s*Line)\b"
+    r"|\(\s*(?:MY)?202[6-9]\s*\)",
     re.I,
 )
-POST_2022_CATS = re.compile(r"\b202[3-9]\s+introductions\b|\bintroduced in 202[3-9]\b", re.I)
+POST_2025_CATS = re.compile(r"\b202[6-9]\s+introductions\b|\bintroduced in 202[6-9]\b", re.I)
 
 
-def is_post_2022_model(title: str, cats: str = "") -> bool:
-    """Loại ảnh mẫu xe đời sau năm 2022 (> 2022); vẫn giữ ảnh xe đời <= 2022 dù chụp vào 2023–2026."""
-    if POST_2022_MODEL.search(title) or POST_2022_CATS.search(cats):
+def is_post_max_year_model(title: str, cats: str = "") -> bool:
+    """Loại ảnh mẫu xe đời sau năm 2025 (> 2025); vẫn giữ ảnh xe đời <= 2025 dù chụp vào 2026+."""
+    if POST_2025_MODEL.search(title) or POST_2025_CATS.search(cats):
         return True
     # Bỏ qua ngày chụp dạng YYYY-MM-DD, DD-MM-YYYY, DD.MM.YYYY khi kiểm tra năm trong tiêu đề
     cleaned = re.sub(r"\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]\d{4}\b", " ", title)
@@ -226,7 +374,7 @@ def candidate_ok(
             return None
     if BAD_WORDS.search(title + " " + cats):
         return None
-    if is_post_2022_model(title, cats):
+    if is_post_max_year_model(title, cats):
         return None
     if not RELAXED and BAD_DESC.search(desc):   # mô tả ảnh cũng cho biết ảnh chụp chi tiết, xe đua hay xe trưng bày ý tưởng
         return None
@@ -345,7 +493,12 @@ def top_models(clean_csv: Path, top: int, min_listings: int) -> List[tuple]:
     d["brand"] = d["brand"].astype(str).str.lower().str.strip()
     d["model"] = d["model"].astype(str).str.lower().str.strip()
     c = d.value_counts().reset_index(name="n")
-    c = c[(c["n"] >= min_listings) & (~c["model"].isin({"other", "khac", "khác"}))].head(top)
+    c = c[
+        (c["n"] >= min_listings)
+        & (~c["brand"].isin({"other", "khac", "khác"}))
+        & (~c["model"].isin({"other", "khac", "khác"}))
+        & ~((c["brand"] == "hyundai") & (c["model"] == "3"))
+    ].head(top)
     return [(r.brand, r.model) for r in c.itertuples()]
 
 
@@ -400,7 +553,7 @@ def search_category(cat_title: str, limit: int = 30) -> Dict[str, Any]:
     """Lấy danh sách file trong một Category trên Wikimedia Commons (không qua CirrusSearch)."""
     title = cat_title if cat_title.startswith("Category:") else f"Category:{cat_title}"
     q = {"action": "query", "format": "json", "generator": "categorymembers", "gcmtitle": title,
-         "gcmtype": "file", "gcmlimit": str(limit), "prop": "imageinfo",
+         "gcmtype": "file", "gcmlimit": str(limit), "gcmsort": "timestamp", "gcmdir": "desc", "prop": "imageinfo",
          "iiprop": "url|mime|size|extmetadata", "iiurlwidth": str(THUMB_WIDTH),
          "iiextmetadatafilter": "Artist|LicenseShortName|LicenseUrl|ImageDescription|Categories"}
     return json.loads(fetch(API + "?" + urllib.parse.urlencode(q)).decode("utf-8"))
@@ -414,14 +567,14 @@ def _category_subcats(cat_title: str, limit: int = 10) -> List[str]:
     out = []
     for item in (data.get("query") or {}).get("categorymembers") or []:
         t = str(item.get("title", ""))
-        # Tránh chuyên mục đời > 2022 hoặc nội thất/chi tiết
-        if t and not is_post_2022_model(t) and not BAD_WORDS.search(t):
+        # Tránh chuyên mục đời > 2025 hoặc nội thất/chi tiết
+        if t and not is_post_max_year_model(t) and not BAD_WORDS.search(t):
             out.append(t)
     return out
 
 
 def _category_score(title: str, brand: str, model: str, cat_tokens: Optional[List[str]] = None) -> int:
-    """Chấm điểm ưu tiên ảnh ngoại thất rõ tên hãng + dòng, góc trước và đời 2010–2022."""
+    """Chấm điểm ưu tiên ảnh ngoại thất rõ tên hãng + dòng, góc trước và đời 2010–2025."""
     tt = set(tokens(title))
     bt = set(tokens(brand))
     mt = set(tokens(model)) | ({t for t in (cat_tokens or []) if len(t) >= 2} - bt)
@@ -435,6 +588,10 @@ def _category_score(title: str, brand: str, model: str, cat_tokens: Optional[Lis
     yrs = [int(y) for y in re.findall(r"\b(19\d\d|20[0-2]\d)\b", title)]
     if any(2010 <= y <= MAX_MODEL_YEAR for y in yrs):
         score += 2
+    if yrs and max(yrs) < 2000:
+        score -= 3
+    if "rear" in tt or "behind" in tt:
+        score -= 2
     if re.match(r"^File:\s*['(0]", title) or re.match(r"^File:\s*\d{2}\s", title):
         score -= 4
     if re.search(r"\b(motor\s*show|motorshow|auto\s*show|salon)\b", title, re.I):
@@ -442,15 +599,24 @@ def _category_score(title: str, brand: str, model: str, cat_tokens: Optional[Lis
     return score
 
 
-def pick_from_category_hints(brand: str, model: str, delay: float = 1.5, sleep=time.sleep) -> Optional[Dict[str, Any]]:
-    for cat in CATEGORY_HINTS.get((brand, model), []):
+def pick_from_category_hints(
+    brand: str,
+    model: str,
+    delay: float = 1.5,
+    sleep=time.sleep,
+    cats: Optional[List[str]] = None,
+    recurse_subcats: bool = True,
+) -> Optional[Dict[str, Any]]:
+    for cat in (cats if cats is not None else CATEGORY_HINTS.get((brand, model), [])):
         ctoks = [t for t in tokens(cat) if t not in {"first", "second", "third", "fourth", "fifth", "sixth", "generation", "sedans", "sedan"}]
         res = search_category(cat)
         pages = list(((res or {}).get("query") or {}).get("pages", {}).values())
         cands = [c for p in pages if (c := candidate_ok(p, brand, model, from_category=True, cat_tokens=ctoks))]
         if cands:
-            cands.sort(key=lambda c: (-_category_score(c["title"], brand, model, ctoks), c["title"]))
+            cands.sort(key=lambda c: ("thumbnail_unscaled" in c["thumb_url"], -_category_score(c["title"], brand, model, ctoks), c["title"]))
             return cands[0]
+        if not recurse_subcats:
+            continue
         sleep(delay)
         for sub in _category_subcats(cat)[:5]:
             sleep(delay)
@@ -458,7 +624,7 @@ def pick_from_category_hints(brand: str, model: str, delay: float = 1.5, sleep=t
             pages2 = list(((res2 or {}).get("query") or {}).get("pages", {}).values())
             cands2 = [c for p in pages2 if (c := candidate_ok(p, brand, model, from_category=True, cat_tokens=ctoks))]
             if cands2:
-                cands2.sort(key=lambda c: (-_category_score(c["title"], brand, model, ctoks), c["title"]))
+                cands2.sort(key=lambda c: ("thumbnail_unscaled" in c["thumb_url"], -_category_score(c["title"], brand, model, ctoks), c["title"]))
                 return cands2[0]
     return None
 
@@ -467,8 +633,12 @@ def try_wikimedia(brand: str, model: str, args, rows, out: Path, cred_path: Path
     """Tìm ảnh giấy phép tự do trên Wikimedia. Trả True nếu đã lưu được ảnh."""
     cand = None
     delay = getattr(args, "delay", 1.0)
-    if search_fn is search and (brand, model) in CATEGORY_HINTS:
-        cand = pick_from_category_hints(brand, model, delay=max(delay, 1.0), sleep=sleep)
+    if search_fn is search:
+        if (brand, model) in CATEGORY_HINTS:
+            cand = pick_from_category_hints(brand, model, delay=max(delay, 1.0), sleep=sleep)
+        else:
+            cand = pick_from_category_hints(brand, model, delay=max(delay, 1.0), sleep=sleep,
+                                            cats=[display_name(brand, model)], recurse_subcats=False)
     if not cand:
         alias_pairs = QUERY_ALIASES.get((brand, model), [(brand, model)])
         for idx, (qb, qm) in enumerate(alias_pairs):

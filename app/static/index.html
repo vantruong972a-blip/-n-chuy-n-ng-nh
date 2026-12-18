@@ -56,7 +56,7 @@
 <body>
 <div class="wrap">
   <h1>Dự đoán giá xe</h1>
-  <p class="sub">Ước tính <b>giá niêm yết</b> xe ô tô cũ tại Việt Nam (VND) từ dữ liệu tin rao thật trên bonbanh/chotot (khoảng năm 2022). Chỉ cần hãng, dòng xe và năm sản xuất; các trường khác là tùy chọn.</p>
+  <p class="sub">Ước tính <b>giá niêm yết</b> xe ô tô cũ tại Việt Nam (VND) từ dữ liệu tin rao thật trên bonbanh/chotot (dữ liệu 2022–2025). Chỉ cần hãng, dòng xe và năm sản xuất; các trường khác là tùy chọn.</p>
 
   <div class="grid">
     <form class="card" id="form" autocomplete="off">
@@ -153,7 +153,7 @@ function syncModels() {
   const list = BRAND_MODELS[b] || [];
   dl.innerHTML = ""; list.slice(0, 150).forEach((o) => dl.append(new Option(o)));
   const mEl = $("#f_model");
-  if (mEl) mEl.placeholder = (b && list.length === 0) ? "Chưa có dòng xe <= 2022" : "vd: vios";
+  if (mEl) mEl.placeholder = (b && list.length === 0) ? "Chưa có dòng xe <= 2025" : "vd: vios";
   syncVariants();
 }
 

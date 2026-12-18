@@ -1,18 +1,18 @@
 {
   "pca_explained_variance": [
-    0.1908,
-    0.1371
+    0.1759,
+    0.1269
   ],
-  "kmeans_k": 4,
-  "kmeans_silhouette_train": 0.15406282872524993,
-  "kmeans_davies_bouldin_train": 1.8144602203666602,
-  "kmeans_silhouette_test_assigned": 0.15543903037863932,
-  "dbscan_eps": 2.676307525006783,
+  "kmeans_k": 8,
+  "kmeans_silhouette_train": 0.14108384896987172,
+  "kmeans_davies_bouldin_train": 1.8045746071023019,
+  "kmeans_silhouette_test_assigned": 0.14082658538897394,
+  "dbscan_eps": 2.9078230782796113,
   "dbscan_min_samples": 5,
-  "dbscan_n_clusters": 5,
-  "dbscan_noise_points": 215,
-  "dbscan_noise_fraction": 0.026875,
-  "dbscan_silhouette_excl_noise": 0.06932162100108023,
+  "dbscan_n_clusters": 8,
+  "dbscan_noise_points": 195,
+  "dbscan_noise_fraction": 0.024375,
+  "dbscan_silhouette_excl_noise": 0.1188508355523055,
   "dbscan_n_points_used": 8000,
   "silhouette_sample_size": 5000,
   "note": "Silhouette test chỉ để tham khảo khả năng khái quát; không dùng để chọn tham số."

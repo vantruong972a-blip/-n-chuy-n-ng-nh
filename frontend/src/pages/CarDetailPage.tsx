@@ -25,7 +25,7 @@ export default function CarDetailPage() {
     ['Xuất xứ', car.origin ? valueLabel('origin', car.origin) : null],
     ['Nơi rao bán (tỉnh/thành)', car.province ? valueLabel('province', car.province) : null],
     ['Màu sắc', car.color ?? null],
-    ['Nguồn tin rao', car.source ? `${car.source} (giá niêm yết, thu thập khoảng 2022)` : null],
+    ['Nguồn tin rao', car.source ? `${car.source} (giá niêm yết, dữ liệu 2022–2025)` : null],
   ] : []
   return (
     <>

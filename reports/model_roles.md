@@ -4,17 +4,17 @@ Sai số tương đối: RMSLE (log-giá, nhỏ hơn là tốt hơn) và sai s�
 
 | Mô hình | Vai trò | Thắng RMSLE | Thắng medAPE | RMSLE toàn bộ | medAPE toàn bộ (%) |
 |---|---|---|---|---|---|
-| Linear Regression | Quy luật khấu hao | 0/13 | 0/13 | 0.2362 | 7.59 |
-| Random Forest | Đối chứng ổn định | 1/13 | 11/13 | 0.2285 | 5.86 |
-| XGBoost | Định giá chính | 12/13 | 2/13 | 0.2134 | 6.44 |
+| Linear Regression | Quy luật khấu hao | 0/13 | 0/13 | 0.2176 | 7.62 |
+| Random Forest | Đối chứng ổn định | 0/13 | 8/13 | 0.1874 | 5.62 |
+| XGBoost | Định giá chính | 13/13 | 5/13 | 0.1764 | 5.6 |
 
 Mô hình mặc định: **XGBoost**. Khuyến nghị theo giá dự đoán (chỉ đổi khi tốt hơn >= 3%):
 
 | Giá dự đoán | n | Khuyến nghị | RMSLE từng mô hình |
 |---|---|---|---|
-| dưới 300 triệu | 2488 | XGBoost | Linear Regression 0.2728, Random Forest 0.2682, XGBoost 0.2526 |
-| 300 triệu – 500 triệu | 2415 | XGBoost | Linear Regression 0.2126, Random Forest 0.201, XGBoost 0.1914 |
-| 500 triệu – 800 triệu | 2126 | XGBoost | Linear Regression 0.2036, Random Forest 0.2017, XGBoost 0.1867 |
-| 800 triệu – 1.2 tỷ | 1046 | XGBoost | Linear Regression 0.2458, Random Forest 0.2285, XGBoost 0.2304 |
-| 1.2 tỷ – 2 tỷ | 593 | XGBoost | Linear Regression 0.199, Random Forest 0.186, XGBoost 0.1624 |
-| trên 2 tỷ | 516 | XGBoost | Linear Regression 0.2899, Random Forest 0.2835, XGBoost 0.224 |
+| dưới 300 triệu | 3326 | XGBoost | Linear Regression 0.2902, Random Forest 0.266, XGBoost 0.2579 |
+| 300 triệu – 500 triệu | 3698 | XGBoost | Linear Regression 0.1868, Random Forest 0.1651, XGBoost 0.1529 |
+| 500 triệu – 800 triệu | 4281 | XGBoost | Linear Regression 0.1466, Random Forest 0.1408, XGBoost 0.1311 |
+| 800 triệu – 1.2 tỷ | 1921 | XGBoost | Linear Regression 0.1725, Random Forest 0.1497, XGBoost 0.136 |
+| 1.2 tỷ – 2 tỷ | 1191 | XGBoost | Linear Regression 0.2128, Random Forest 0.1669, XGBoost 0.1543 |
+| trên 2 tỷ | 1488 | XGBoost | Linear Regression 0.3078, Random Forest 0.2029, XGBoost 0.1834 |

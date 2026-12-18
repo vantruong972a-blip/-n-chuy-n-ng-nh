@@ -289,7 +289,7 @@ export default function ValuationPage() {
               <h2 className="mt-4 text-lg font-bold text-navy-deep">Kết quả sẽ hiện ở đây</h2>
               <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-mute">Điền thông tin xe rồi bấm “Dự đoán giá xe”.</p>
               <p className="mx-auto mt-4 flex max-w-xs items-start gap-2 text-left text-xs leading-relaxed text-mute">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />Đây là giá rao khoảng năm 2022, chỉ để tham khảo.
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />Đây là giá rao dữ liệu 2022–2025, chỉ để tham khảo.
               </p>
               <Link to="/lich-su" className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline"><History className="size-4" aria-hidden />Xem lịch sử dự đoán</Link>
             </div>

@@ -87,7 +87,7 @@ function Footer() {
       </div>
       <div className="border-t border-white/10">
         <p className="container-page py-5 text-xs leading-relaxed text-white/60">
-          © {new Date().getFullYear()} {SITE.name}. Giá hiển thị là giá tham khảo suy ra từ tin rao khoảng năm 2022, không phải báo giá hay giá giao dịch.
+          © {new Date().getFullYear()} {SITE.name}. Giá hiển thị là giá tham khảo suy ra từ tin rao xe đời đến năm 2025 (dữ liệu 2022–2025), không phải báo giá hay giá giao dịch.
         </p>
       </div>
     </footer>

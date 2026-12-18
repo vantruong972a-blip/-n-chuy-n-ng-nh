@@ -89,15 +89,15 @@ def main():
         for _, r in x.iterrows():
             L.append(f"| {r.source} | {r.brand} | {r.model} | {r.year:.0f} | {'-' if pd.isna(r.mileage_km) else format(r.mileage_km, ',.0f')} | {tr(r.price)} | {tr(r.pred)} |")
     L.append("\n## 6. Hạn chế\n")
-    L += ["- Giá là **giá niêm yết** (người bán rao) thu thập khoảng 2022, không phải giá giao dịch; không phản ánh giá hiện tại.",
-          "- Không có ngày đăng, mã lực; `variant` chỉ có ở bonbanh, `province` chỉ có ở chotot (giá trị thiếu được mô hình xử lý như một nhóm).",
+    L += ["- Giá là **giá niêm yết** (người bán rao) của xe đời đến năm 2025 (thu thập 2022–2026), không phải giá giao dịch; không phản ánh giá hiện tại.",
+          "- Không có ngày đăng, mã lực; `variant` chỉ có ở bonbanh (2022–2025), `province` có ở chotot, `bonbanh_2023` và `bonbanh_2024_2025` (giá trị thiếu được mô hình xử lý như một nhóm).",
           f"- bonbanh ghi km = 0 cho {rep['field_fixes']['mileage_km_zero_or_missing_to_nan']:,} tin, được coi là 'chưa khai báo' (thiếu), không phải xe chạy 0 km.",
           "- Tên dòng xe không hoàn toàn thống nhất giữa 2 nguồn (vd chotot chỉ giữ từ đầu: `cx` so với `cx5`).",
-          "- Không phát hiện được cùng một xe đăng trên cả hai website; tin đăng lặp trong cùng nguồn được gom nhóm khi chia dữ liệu.",
+          "- Không phát hiện được cùng một xe đăng trên cả hai website; tin đăng lặp trong cùng website (kể cả qua các đợt bonbanh 2022, 2023 và `bonbanh_2024_2025`) được gom nhóm khi chia dữ liệu.",
           "- Xe hiếm/siêu sang có rất ít mẫu nên sai số lớn (vd Rolls-Royce, Maybach); ba mô hình có thể lệch nhau hàng chục tỷ VND cho các xe này. R² trong từng phân khúc giá thấp một phần vì phương sai giá trong mỗi dải hẹp, hãy đọc cùng medAPE.",
           "- Một số giá nghi sai vẫn còn vì không đủ bằng chứng để loại theo quy tắc (vd Audi Q7 2012 giá 9,5 tỷ trên chotot, chỉ lệch ~10 lần trung vị dòng xe < ngưỡng 15 lần); chúng làm tăng sai số test.",
           "- Mô hình tốt nhất đổi giữa các tỷ lệ chia (chọn theo validation); chênh lệch RF/XGBoost ở 80/20 rất nhỏ (xem bảng), không nên coi một mô hình là vượt trội chắc chắn.",
-          "- Dữ liệu do bên thứ ba crawl; kiểm tra điều khoản sử dụng và giấy phép GPL-3.0 của repo gốc khi dùng ngoài mục đích học tập."]
+          "- Dữ liệu do bên thứ ba crawl; kiểm tra điều khoản sử dụng và giấy phép GPL-3.0 / Apache 2.0 của các nguồn gốc khi dùng ngoài mục đích học tập."]
     (R / "BAO_CAO_NANG_CAP.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("Đã ghi", R / "BAO_CAO_NANG_CAP.md")
 

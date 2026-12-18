@@ -28,7 +28,7 @@ const PROVINCES: Record<string, string> = {
   'tra-vinh': 'Trà Vinh', 'tuyen-quang': 'Tuyên Quang', 'vinh-long': 'Vĩnh Long', 'vinh-phuc': 'Vĩnh Phúc', 'yen-bai': 'Yên Bái',
 }
 
-const UPPER_BRANDS = new Set(['bmw', 'mg', 'byd', 'gmc', 'jrd', 'sym', 'ram'])
+const UPPER_BRANDS = new Set(['bmw', 'mg', 'byd', 'gmc', 'jrd', 'sym', 'ram', 'gaz', 'gac', 'tmt'])
 
 export function formatBrand(slug: string): string {
   if (slug === 'other') return 'Hãng khác'
@@ -74,8 +74,8 @@ export const FIELD_GROUPS: FieldGroup[] = [
 
 export const FIELD_HELP: Record<string, { placeholder?: string; hint?: string; unit?: string }> = {
   brand: {},
-  model: { placeholder: 'Ví dụ: vios, cx5, c (C-Class)', hint: 'Gõ hoặc chọn dòng xe (đến năm 2022); danh sách gợi ý đổi theo hãng đã chọn.' },
-  variant: { placeholder: 'Ví dụ: g, e, premium', hint: 'Gợi ý phiên bản (đến năm 2022) đổi theo hãng và dòng xe đã chọn.' },
+  model: { placeholder: 'Ví dụ: vios, cx5, c (C-Class)', hint: 'Gõ hoặc chọn dòng xe (đến năm 2025); danh sách gợi ý đổi theo hãng đã chọn.' },
+  variant: { placeholder: 'Ví dụ: g, e, premium', hint: 'Gợi ý phiên bản (đến năm 2025) đổi theo hãng và dòng xe đã chọn.' },
   year: { placeholder: 'Ví dụ: 2018', hint: 'Năm sản xuất, không phải năm đăng ký.' },
   body_type: {},
   mileage_km: { placeholder: 'Ví dụ: 60000', hint: 'Để trống nếu không rõ; nhập 0 được coi là "chưa khai báo".', unit: 'km' },

@@ -12,7 +12,15 @@ RAW_DIR = Path(os.environ.get("MLOPS_RAW_DIR", DATA / "raw"))
 DEMO_DIR = DATA / "demo"            # dữ liệu MÔ PHỎNG cũ (giữ lại để đối chiếu, không dùng để huấn luyện)
 
 # Dữ liệu thật (tiếng Việt, đơn vị VND). Nguồn + checksum: Data/raw/SOURCES.md, Data/raw/CHECKSUMS.sha256
-RAW_FILES = {"bonbanh": RAW_DIR / "bonbanh_used_cars.json", "chotot": RAW_DIR / "chotot_used_cars.csv"}
+RAW_FILES = {
+    "bonbanh": RAW_DIR / "bonbanh_used_cars.json",
+    "chotot": RAW_DIR / "chotot_used_cars.csv",
+    "bonbanh_2023": RAW_DIR / "bonbanh_2023_cars.csv",
+    "bonbanh_2023_sellers": RAW_DIR / "bonbanh_2023_sellers.csv",
+    "bonbanh_2025_apr": RAW_DIR / "bonbanh_2025_apr.csv",
+    "bonbanh_2024_2025": RAW_DIR / "bonbanh_2024_2025_cars.csv",
+    "bonbanh_2025_dec": RAW_DIR / "bonbanh_2025_dec.csv",
+}
 
 _work = os.environ.get("MLOPS_WORKDIR")
 _base = Path(_work) if _work else ROOT
@@ -26,9 +34,9 @@ MLFLOW_DB = _base / "mlflow.db"
 
 TARGET = "price"                    # giá niêm yết, đơn vị VND
 RANDOM_STATE = 42
-# Năm tham chiếu để tính car_age. Dữ liệu được thu thập năm 2022 (năm xe lớn nhất = 2022), nên
-# mô hình định giá theo mặt bằng giá 2022. Đây là hằng số của DỮ LIỆU, không phải ngày hiện tại.
-REFERENCE_YEAR = 2022
+# Năm tham chiếu để tính car_age. Dữ liệu có xe đời đến năm 2025 (năm xe lớn nhất = 2025), nên
+# REFERENCE_YEAR = 2025. Đây là hằng số của DỮ LIỆU, không phải ngày hiện tại.
+REFERENCE_YEAR = 2025
 
 # Tỷ lệ test cần thử: 40% (60/40), 30% (70/30), 20% (80/20), 10% (90/10)
 TEST_SIZES = [0.4, 0.3, 0.2, 0.1]
@@ -46,14 +54,14 @@ REQUIRED_FEATURES = ["brand", "model", "year"]   # các trường bắt buộc k
 META_COLS = ["source", "source_id", "group_id"]
 
 PRICE_UNIT = "VND"
-PRICE_UNIT_NOTE = ("Giá niêm yết (asking price) trên bonbanh.com/chotot.com, thu thập khoảng năm 2022; "
-                   "không phải giá giao dịch thực tế và không phản ánh mặt bằng giá hiện tại.")
+PRICE_UNIT_NOTE = ("Giá niêm yết (asking price) trên bonbanh.com/chotot.com, dữ liệu xe đời đến năm 2025 "
+                   "(thu thập 2022–2026); không phải giá giao dịch thực tế.")
 # Ngưỡng làm sạch giá (xem preprocess.py: mỗi quy tắc đều ghi lý do vào rejected_rows.csv)
 PRICE_MIN_VND = 10_000_000          # < 10 triệu: không phải giá xe ô tô (lỗi đơn vị/nhập liệu, vd 0, 5, 7, 55)
 PRICE_MAX_VND = 100_000_000_000     # > 100 tỷ: vượt xa xe đắt nhất trong dữ liệu (Rolls-Royce Phantom 68 tỷ)
 PRICE_RATIO_LIMIT = 15.0            # lệch >15 lần so với trung vị cùng (hãng, dòng xe) => nghi lỗi nhập liệu
 PRICE_RATIO_MIN_GROUP = 8           # chỉ kiểm tra tỷ lệ khi nhóm có >= 8 tin
-YEAR_MIN, YEAR_MAX = 1980, 2022
+YEAR_MIN, YEAR_MAX = 1980, 2025
 MAX_KM = 1_000_000                  # > 1 triệu km (vd 4294967295 = tràn số) => km không hợp lệ (đặt thiếu)
 MAX_KM_PER_YEAR = 100_000
 

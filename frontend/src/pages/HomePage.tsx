@@ -117,7 +117,7 @@ export default function HomePage() {
           <h3 className="text-lg font-bold text-ink">Cần biết trước khi dùng kết quả</h3>
           <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
             <li>Đây là <strong className="text-ink">giá rao</strong> của người bán, thường cao hơn giá chốt, không phải giá giao dịch.</li>
-            <li>Dữ liệu thu thập khoảng <strong className="text-ink">năm 2022</strong>, nên không phản ánh thị trường hiện nay.</li>
+            <li>Dữ liệu thu thập giai đoạn <strong className="text-ink">2022–2025</strong>, nên không phản ánh thị trường hiện nay.</li>
             <li>Xe sang, xe hiếm có rất ít mẫu nên sai số có thể lớn.</li>
             <li>Giá chỉ để tham khảo, không dùng làm căn cứ định giá pháp lý hay báo giá.</li>
           </ul>

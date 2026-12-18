@@ -32,6 +32,26 @@ def test_predict_valid(client, valid_input):
     assert j["price"] > 0 and j["unit"] and j["model_label"] and j["model_version"]
 
 
+def test_predict_2023_valid(client):
+    r = client.post("/api/predict", json={"values": {"brand": "toyota", "model": "vios", "year": 2023}})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["price"] > 0 and j["unit"] == "VND"
+
+
+@pytest.mark.parametrize("year", [2024, 2025])
+def test_predict_2024_2025_valid(client, year):
+    r = client.post("/api/predict", json={"values": {"brand": "toyota", "model": "vios", "year": year}})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["price"] > 0 and j["unit"] == "VND"
+
+
+def test_predict_2026_rejected(client):
+    r = client.post("/api/predict", json={"values": {"brand": "toyota", "model": "vios", "year": 2026}})
+    assert r.status_code == 422
+
+
 def test_predict_each_model_same_input(client, valid_input):
     names = list(client.get("/api/meta").json()["models"])
     prices = {n: client.post("/api/predict", json={"values": valid_input, "model": n}).json()["price"] for n in names}

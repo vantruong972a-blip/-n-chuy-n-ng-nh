@@ -38,6 +38,6 @@ def cleaned():
 
 @pytest.fixture(scope="session")
 def trained(cleaned):
-    """Huấn luyện nhanh (lưới nhỏ, mẫu 3000 dòng thật theo nhóm, 1 tỷ lệ) một lần cho cả phiên kiểm thử."""
+    """Huấn luyện nhanh (lưới nhỏ, mẫu 5000 dòng thật theo nhóm, 1 tỷ lệ) một lần cho cả phiên kiểm thử."""
     import train_supervised
-    return train_supervised.run([0.2], fast=True, use_mlflow=False, max_rows=3000, n_iter=2)
+    return train_supervised.run([0.2], fast=True, use_mlflow=False, max_rows=5000, n_iter=2)

@@ -54,11 +54,13 @@ def build_dataset(raw: pd.DataFrame | None = None):
     df = raw.reset_index(drop=True)
     df["price"] = pd.to_numeric(df["price"], errors="coerce")
 
-    # 1) Trùng lặp: cùng một tin (source, source_id) bị thu thập 2 lần, hoặc tin đăng lại y hệt mọi thuộc tính (kể cả giá)
+    # 1) Trùng lặp: cùng một tin trên cùng website (kể cả qua 2 đợt bonbanh/bonbanh_2023) hoặc tin đăng lại y hệt mọi thuộc tính (kể cả giá)
+    site = df["source"].astype(str).str.split("_").str[0]
     cols = [c for c in data_sources.CANON_COLS if c != "source_id"]
-    dup = df.duplicated(subset=["source", "source_id"], keep="first") | df.duplicated(subset=cols, keep="first")
+    dup = (pd.DataFrame({"_site": site, "source_id": df["source_id"]}).duplicated(keep="first")
+           | df.duplicated(subset=cols, keep="first"))
     df = _reject(df, dup, "duplicate_listing", rejected)
-    step("loai_tin_trung_lap", raw, df, "cùng source_id hoặc giống hệt mọi thuộc tính (kể cả giá)")
+    step("loai_tin_trung_lap", raw, df, "cùng (website, source_id) hoặc giống hệt mọi thuộc tính (kể cả giá)")
 
     # 2) Quy tắc có bằng chứng (thứ tự cố định)
     b = df
@@ -112,6 +114,7 @@ def build_dataset(raw: pd.DataFrame | None = None):
     price_rejected = pd.concat(rejected[price_rej_start:]) if len(rejected) > price_rej_start else pd.DataFrame()
 
     # 4) Sửa mức trường (giữ dòng, đặt giá trị không hợp lệ thành thiếu)
+    df = df.copy()
     fixes = {}
     km_before = df["mileage_km"].copy()
     df["mileage_km"] = clean_mileage(df["mileage_km"])
@@ -129,13 +132,12 @@ def build_dataset(raw: pd.DataFrame | None = None):
     df.loc[bad_seats, "seats"] = np.nan
     rep["field_fixes"] = fixes
 
-    # 5) group_id: tin giống nhau về mọi thuộc tính định danh xe (KHÔNG gồm km và giá) coi là cùng một xe đăng lại
-    #    (người bán thường cập nhật km/giá khi đăng lại) -> cùng nhóm khi chia. Đây là định nghĩa BẢO THỦ:
-    #    đôi khi gom cả những xe khác nhau nhưng cùng cấu hình, làm tập test khó hơn chứ không dễ hơn
-    #    (xem reports/group_sensitivity.csv: khai báo nhóm theo cả km làm R² test cao hơn do rò rỉ tin đăng lại).
-    sig_cols = ["source", "brand", "model", "variant", "year", "engine_capacity", "transmission",
-                "fuel_type", "seats", "color", "province"]
-    sig = df[sig_cols].astype(object).fillna("NA").astype(str).agg("|".join, axis=1)
+    # 5) group_id: tin giống nhau về mọi thuộc tính định danh xe (KHÔNG gồm km, giá và tỉnh/thành) trên cùng website
+    #    coi là cùng một xe đăng lại (gồm cả trường hợp xe xuất hiện ở cả 2 đợt bonbanh 2022 và 2023) -> cùng nhóm khi chia.
+    site = df["source"].astype(str).str.split("_").str[0]
+    sig_cols = ["brand", "model", "variant", "year", "engine_capacity", "transmission",
+                "fuel_type", "seats", "color"]
+    sig = site + "|" + df[sig_cols].astype(object).fillna("NA").astype(str).agg("|".join, axis=1)
     df["group_id"] = pd.factorize(sig)[0]
 
     df = df.reset_index(drop=True)

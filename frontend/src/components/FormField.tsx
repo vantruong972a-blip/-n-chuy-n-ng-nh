@@ -72,7 +72,7 @@ export function FormField({ feature: f, meta, value, error, disabled, brand, mod
       ? (brand ? (brandModels[brand] ?? []) : [])
       : resolveVariantOptions(meta, brand, model, f.options)
     const ph = f.name === 'model' && brand && options.length === 0
-      ? 'Chưa có dòng xe từ 2022 trở về trước'
+      ? `Chưa có dòng xe từ ${meta.catalog_max_year ?? 2025} trở về trước`
       : help?.placeholder
     control = (
       <>
