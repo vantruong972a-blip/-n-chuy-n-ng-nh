@@ -359,8 +359,31 @@ def load_bonbanh_2025_dec(path=None) -> pd.DataFrame:
     return out[CANON_COLS]
 
 
+def load_ingested(ingested_dir=None) -> pd.DataFrame:
+    """Đọc các snapshot dữ liệu mới đã qua kiểm định trong Data/ingested/*.csv (nếu có)."""
+    from pathlib import Path
+
+    idir = Path(ingested_dir) if ingested_dir else C.INGESTED_DIR
+    if not idir.is_dir():
+        return pd.DataFrame(columns=CANON_COLS)
+    files = sorted(p for p in idir.glob("*.csv") if p.is_file() and p.stat().st_size > 0)
+    if not files:
+        return pd.DataFrame(columns=CANON_COLS)
+    num_cols = ("year", "mileage_km", "engine_capacity", "seats", "price")
+    frames = []
+    for p in files:
+        df = pd.read_csv(p, low_memory=False)
+        for col in CANON_COLS:
+            if col not in df.columns:
+                df[col] = np.nan
+        for col in num_cols:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+        frames.append(df[CANON_COLS])
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=CANON_COLS)
+
+
 def load_all() -> pd.DataFrame:
-    """Gộp các nguồn có trong Data/raw/. Thiếu tất cả file -> báo lỗi rõ ràng, có hướng dẫn tải."""
+    """Gộp các nguồn có trong Data/raw/ và Data/ingested/. Thiếu tất cả file -> báo lỗi rõ ràng, có hướng dẫn tải."""
     parts = []
     # Đọc bonbanh_2025_apr và bonbanh_2024_2025 (có province) trước bonbanh_2025_dec, và bonbanh_2023 trước bonbanh (~2022).
     loaders = (
@@ -374,6 +397,9 @@ def load_all() -> pd.DataFrame:
     for name, loader in loaders:
         if name in C.RAW_FILES and C.RAW_FILES[name].exists():
             parts.append(loader())
+    ing = load_ingested()
+    if not ing.empty:
+        parts.append(ing)
     if not parts:
         raise FileNotFoundError(
             f"Không thấy dữ liệu trong {C.RAW_DIR}. Chạy: python scripts/download_data.py")

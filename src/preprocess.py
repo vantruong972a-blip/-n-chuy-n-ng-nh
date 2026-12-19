@@ -22,13 +22,18 @@ from features import build_preprocessor, clean_mileage  # noqa: F401  (build_pre
 
 # ----------------------------------------------------------------------------- phiên bản dữ liệu
 def data_fingerprint() -> str:
-    """Mã phiên bản dữ liệu = SHA-256 rút gọn của các file thô hiện có (đổi dữ liệu => đổi mã)."""
+    """Mã phiên bản dữ liệu = SHA-256 rút gọn của các file thô và snapshot Data/ingested/*.csv hiện có."""
     h = hashlib.sha256()
     for name in sorted(C.RAW_FILES):
         p = C.RAW_FILES[name]
         if p.exists():
             h.update(name.encode())
             h.update(hashlib.sha256(p.read_bytes()).digest())
+    if C.INGESTED_DIR.is_dir():
+        for p in sorted(C.INGESTED_DIR.glob("*.csv")):
+            if p.is_file():
+                h.update(f"ingested/{p.name}".encode())
+                h.update(hashlib.sha256(p.read_bytes()).digest())
     return h.hexdigest()[:12]
 
 

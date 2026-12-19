@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "Data"
 RAW_DIR = Path(os.environ.get("MLOPS_RAW_DIR", DATA / "raw"))
+INGESTED_DIR = Path(os.environ.get("MLOPS_INGESTED_DIR", DATA / "ingested"))
 DEMO_DIR = DATA / "demo"            # dữ liệu MÔ PHỎNG cũ (giữ lại để đối chiếu, không dùng để huấn luyện)
 
 # Dữ liệu thật (tiếng Việt, đơn vị VND). Nguồn + checksum: Data/raw/SOURCES.md, Data/raw/CHECKSUMS.sha256

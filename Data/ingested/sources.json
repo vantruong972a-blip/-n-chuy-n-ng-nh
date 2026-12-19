@@ -1,0 +1,32 @@
+{
+  "feeds": [
+    {
+      "name": "open_dataset_csv_template",
+      "enabled": false,
+      "kind": "csv_url",
+      "url": "https://example.com/path/to/used_cars_open_dataset.csv",
+      "license": "CC BY 4.0 / Apache 2.0",
+      "min_valid_ratio": 0.5,
+      "column_map": {
+        "make": "brand",
+        "car_model": "model",
+        "odometer_km": "mileage_km",
+        "price_vnd": "price"
+      }
+    },
+    {
+      "name": "partner_api_template",
+      "enabled": false,
+      "kind": "json_api",
+      "url": "https://api.example.com/v1/car-listings",
+      "json_path": "data.items",
+      "auth_env": "PARTNER_API_TOKEN",
+      "license": "Partner API Agreement",
+      "min_valid_ratio": 0.5,
+      "column_map": {
+        "id": "source_id",
+        "price_vnd": "price"
+      }
+    }
+  ]
+}

@@ -27,6 +27,11 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Tải dữ liệu và đối chiếu SHA-256
         run: python scripts/download_data.py
+      - name: Thu thập dữ liệu mới hợp lệ (nếu có feed/logs)
+        env:
+          INGEST_FEED_URL: ${{ secrets.INGEST_FEED_URL }}
+          INGEST_FEED_TOKEN: ${{ secrets.INGEST_FEED_TOKEN }}
+        run: python scripts/ingest_data.py
       - name: Làm sạch dữ liệu
         run: python src/preprocess.py
       - name: Kiểm tra chất lượng dữ liệu (dừng nếu lỗi)

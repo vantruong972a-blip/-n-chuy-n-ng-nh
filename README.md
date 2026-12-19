@@ -137,6 +137,8 @@ Nếu Windows chặn `uvicorn.exe` (Application Control), dùng `python -m uvico
 | `GET /api/metrics` · `/api/metrics/all` | Chỉ số mô hình đang phục vụ · toàn bộ thí nghiệm |
 | `POST /api/predict` | `{"values": {...}, "model": "random_forest"}`; trả giá VND, giá của mọi mô hình trên cùng đầu vào, `warnings`, `defaults_used` |
 | `POST /api/feedback` | Giá thực tế đến sau `{"prediction_id","actual_price"}` |
+| `POST /api/contribute` | **Mới.** Đóng góp dữ liệu giá giao dịch thực tế `{"values": {...}, "actual_price": ...}` để thu thập tự động |
+| `GET /api/ingestion` | **Mới.** Trạng thái snapshot trong `Data/ingested/`, nguồn feed đã cấu hình và số bản ghi log chờ nạp |
 | `GET /api/monitoring` | Số yêu cầu, độ trễ, lỗi, data drift, sai số theo nhãn thực tế |
 | `POST /api/recommend` | **Mới.** Gợi ý xe từ tin rao thật (mục 10.1) |
 | `GET /api/cars/{id}` | **Mới.** Chi tiết một tin rao kèm `similar_ids` |
@@ -213,6 +215,11 @@ ruff check src app tests scripts --select E9,F --ignore F401
 2. Build Docker image, chạy container thật và kiểm tra 7 bước bằng `scripts/smoke_test_container.py` (`/health`, giao diện React SPA, `/api/meta`, `/api/predict`, chặn HTTP 422, `/api/recommend` + `/car-images/`, `/api/monitoring`).
 3. Chỉ khi smoke test đạt, pipeline mới đẩy image lên **GitHub Container Registry (GHCR)**: `ghcr.io/vantruong972a-blip/car-price-api:latest` (kèm tag `sha-<commit>` và `model-<version>`). Chạy ngay ở bất kỳ máy nào có Docker: `docker run -p 8000:8000 ghcr.io/vantruong972a-blip/car-price-api:latest`.
 4. Nếu cấu hình secret `DEPLOY_WEBHOOK_URL` trên GitHub, bước cuối sẽ tự động gửi `POST` thông báo image mới để kích hoạt triển khai lên server/cloud ngoài.
+
+**Thu thập dữ liệu mới tự động (`src/ingestion.py`, `scripts/ingest_data.py`, `.github/workflows/ingest.yml`):**
+- Hỗ trợ nguồn hợp lệ theo Cách 1: **feed HTTPS** (`csv_url` hoặc `json_api` từ API đối tác / bộ dữ liệu mở, cấu hình trong `Data/ingested/sources.json` hoặc secret `INGEST_FEED_URL` / `INGEST_FEED_TOKEN`) và **phản hồi / đóng góp thực tế của người dùng** (`logs/feedback.jsonl`, `logs/contributions.jsonl` qua `POST /api/feedback` và `POST /api/contribute`).
+- Chạy tay cục bộ: `python scripts/ingest_data.py --dry-run` (hoặc thêm `--run-preprocess`). Mọi bản ghi mới đều qua cổng kiểm định (lược đồ, năm, giá, số chỗ, khử trùng) rồi lưu thành snapshot bất biến `Data/ingested/*.csv` kèm SHA-256 trong `Data/ingested/manifest.json`; `Data/raw/` luôn được giữ nguyên và `data_fingerprint()` tự cập nhật khi có snapshot mới.
+- Lập lịch tự động hằng tuần (thứ Hai 01:00 UTC) qua `.github/workflows/ingest.yml` (và tích hợp sẵn trước bước `preprocess.py` trong `retrain.yml`).
 
 ## 13. Hạn chế
 - Giá rao ≠ giá giao dịch; dữ liệu ~2022 nên không phản ánh thị trường hiện nay; không dùng để ra quyết định mua bán thực.

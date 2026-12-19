@@ -115,6 +115,14 @@ class Monitor:
     def record_feedback(self, prediction_id, actual_price):
         self._append("feedback.jsonl", {"id": prediction_id, "actual_price": float(actual_price)})
 
+    def record_contribution(self, contribution_id, inputs, actual_price, source_label="user_contribution"):
+        self._append("contributions.jsonl", {
+            "id": contribution_id,
+            "source_label": source_label,
+            "inputs": inputs,
+            "actual_price": float(actual_price),
+        })
+
     def has_prediction(self, prediction_id):
         return any(r["id"] == prediction_id for r in self._read("predictions.jsonl"))
 

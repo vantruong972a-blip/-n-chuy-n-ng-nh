@@ -22,6 +22,7 @@ COPY reports ./reports
 # Tin rao đã làm sạch: nguồn dữ liệu cho /api/recommend và /api/cars/{id}
 COPY Data/processed/clean.csv ./Data/processed/clean.csv
 COPY Data/images ./Data/images
+COPY Data/ingested ./Data/ingested
 COPY --from=web /web/dist ./frontend/dist
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')" || exit 1

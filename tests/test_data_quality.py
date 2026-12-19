@@ -18,7 +18,7 @@ def test_raw_files_unchanged_checksum():
 
 def test_enough_real_records(cleaned):
     assert len(cleaned) >= 10_000
-    assert set(cleaned["source"]) == {"bonbanh", "chotot", "bonbanh_2023", "bonbanh_2024_2025"}
+    assert {"bonbanh", "chotot", "bonbanh_2023", "bonbanh_2024_2025"} <= set(cleaned["source"])
     assert (cleaned["year"] == 2023).sum() >= 1000
     assert (cleaned["year"] == 2024).sum() >= 1000
     assert (cleaned["year"] == 2025).sum() >= 1000

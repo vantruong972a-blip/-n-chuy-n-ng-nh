@@ -2,9 +2,11 @@
 
 Chạy (từ thư mục gốc project):  uvicorn app.main:app --reload
 """
+import math
 import os
 import sys
 import threading
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -22,6 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import config as C  # noqa: E402
 from car_catalog import build_valuation_catalog  # noqa: E402
 from inference import InvalidInput, ModelNotAvailable, Predictor  # noqa: E402
+import ingestion  # noqa: E402
 from monitoring import Monitor, Timer  # noqa: E402
 from recommend import DataNotAvailable, load_recommender  # noqa: E402
 
@@ -79,6 +82,12 @@ class PredictIn(BaseModel):
 class FeedbackIn(BaseModel):
     prediction_id: str
     actual_price: float
+
+
+class ContributeIn(BaseModel):
+    values: Dict[str, Any]
+    actual_price: float = Field(..., gt=0)
+    source_label: str = Field("user_contribution", min_length=1, max_length=40)
 
 
 @app.exception_handler(HTTPException)
@@ -225,6 +234,32 @@ def feedback(body: FeedbackIn):
 def monitoring():
     p = get_predictor()
     return monitor.summary(p.ref, p.info["model_version"])
+
+
+@app.post("/api/contribute")
+def contribute(body: ContributeIn):
+    """Đóng góp dữ liệu giá giao dịch thực tế để đưa vào pipeline thu thập tự động."""
+    p = get_predictor()
+    try:
+        X, warns, _ = p.validate(body.values)
+    except InvalidInput as e:
+        monitor.record_error("/api/contribute", 422, e)
+        raise HTTPException(422, e.errors)
+    if not math.isfinite(body.actual_price) or not (C.PRICE_MIN_VND <= body.actual_price <= C.PRICE_MAX_VND):
+        msg = f"'actual_price' phải nằm trong khoảng [{C.PRICE_MIN_VND:,}, {C.PRICE_MAX_VND:,}] VND."
+        monitor.record_error("/api/contribute", 422, msg)
+        raise HTTPException(422, [msg])
+    row = X.iloc[0].to_dict()
+    inputs = {k: (None if (isinstance(v, float) and math.isnan(v)) else v) for k, v in row.items()}
+    cid = uuid.uuid4().hex[:12]
+    monitor.record_contribution(cid, inputs, body.actual_price, source_label=body.source_label.strip())
+    return {"status": "recorded", "contribution_id": cid, "warnings": warns}
+
+
+@app.get("/api/ingestion")
+def ingestion_info():
+    """Trạng thái kho snapshot dữ liệu mới (Data/ingested/) và số bản ghi log đang chờ thu thập."""
+    return ingestion.ingestion_status(C.LOGS, C.INGESTED_DIR)
 
 
 class RecommendRequest(BaseModel):
