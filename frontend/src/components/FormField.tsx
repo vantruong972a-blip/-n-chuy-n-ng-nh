@@ -1,8 +1,11 @@
 import { useId } from 'react'
+import { Check } from 'lucide-react'
 import { Combobox } from './Combobox'
 import { FIELD_HELP, formatBrand, valueLabel } from '../lib/labels'
 import { num, sanitizeNumberInput } from '../lib/validation'
 import type { FeatureMeta, MetaResponse } from '../types/api'
+
+const POPULAR_PROVINCES = ['ha-noi', 'tp-ho-chi-minh', 'da-nang', 'hai-phong', 'binh-duong']
 
 interface Props {
   feature: FeatureMeta
@@ -55,6 +58,7 @@ export function FormField({ feature: f, meta, value, error, disabled, brand, mod
   const brandModels = meta.valuation_brand_models ?? meta.brand_models
 
   let control
+  const isOrigin = f.name === 'origin' && f.type === 'category' && f.options.length > 0 && f.options.length <= 3
   if (f.type === 'number') {
     control = (
       <div className="relative">
@@ -81,6 +85,34 @@ export function FormField({ feature: f, meta, value, error, disabled, brand, mod
         <datalist id={listId}>{options.slice(0, 200).map((o) => <option key={o} value={o} />)}</datalist>
       </>
     )
+  } else if (isOrigin) {
+    const opts = f.options
+      .map((o) => ({ value: o, label: valueLabel('origin', o) }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'vi'))
+    control = (
+      <div role="group" aria-labelledby={`${uid}-lbl`} aria-describedby={describedBy} className="grid grid-cols-2 gap-2">
+        {opts.map((o) => {
+          const active = value === o.value
+          return (
+            <button
+              key={o.value}
+              type="button"
+              disabled={disabled}
+              aria-pressed={active}
+              onClick={() => onChange(f.name, active ? '' : o.value)}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors disabled:bg-haze disabled:text-mute ${
+                active
+                  ? 'border-navy bg-azure-soft font-semibold text-navy shadow-[0_0_0_1px_var(--color-navy)]'
+                  : 'border-line bg-white text-ink-soft hover:border-navy/40 hover:bg-haze/60'
+              }`}
+            >
+              {active && <Check className="size-4 shrink-0 text-navy" aria-hidden />}
+              <span>{o.label}</span>
+            </button>
+          )
+        })}
+      </div>
+    )
   } else {
     const opts = f.options.map((o) => {
       const count = f.name === 'brand' ? (brandModels[o] ?? []).length : 0
@@ -91,20 +123,59 @@ export function FormField({ feature: f, meta, value, error, disabled, brand, mod
       }
     })
     opts.sort((a, b) => a.label.localeCompare(b.label, 'vi'))
-    const ph = f.name === 'brand' ? 'Chọn hoặc gõ tên hãng' : f.required ? `Chọn ${f.label.toLowerCase()}` : 'Không chọn'
+    const ph = f.name === 'brand'
+      ? 'Chọn hoặc gõ tên hãng'
+      : f.name === 'province'
+        ? 'Gõ hoặc chọn tỉnh/thành'
+        : f.required
+          ? `Chọn ${f.label.toLowerCase()}`
+          : 'Không chọn'
+    const quickProvinces = f.name === 'province' ? POPULAR_PROVINCES.filter((p) => f.options.includes(p)) : []
     control = (
-      <Combobox id={id} options={opts} value={value} onChange={(v) => onChange(f.name, v)} placeholder={ph} emptyLabel={f.required ? undefined : 'Không chọn'}
-        disabled={disabled} invalid={Boolean(error)} describedBy={describedBy} required={f.required} noResults="Không có lựa chọn nào khớp" />
+      <>
+        <Combobox id={id} options={opts} value={value} onChange={(v) => onChange(f.name, v)} placeholder={ph} emptyLabel={f.required ? undefined : 'Không chọn'}
+          disabled={disabled} invalid={Boolean(error)} describedBy={describedBy} required={f.required} noResults="Không có lựa chọn nào khớp" />
+        {quickProvinces.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Chọn nhanh tỉnh/thành phổ biến">
+            {quickProvinces.map((p) => {
+              const active = value === p
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={active}
+                  onClick={() => onChange(f.name, active ? '' : p)}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
+                    active
+                      ? 'border-navy bg-azure-soft text-navy'
+                      : 'border-line bg-white text-ink-soft hover:border-navy hover:bg-azure-soft hover:text-navy'
+                  }`}
+                >
+                  {valueLabel('province', p)}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </>
     )
   }
 
   const range = f.type === 'number' && f.min != null && f.max != null ? ` (${num(f, f.min)} – ${num(f, f.max)})` : ''
   return (
     <div>
-      <label htmlFor={id} className="label">
-        {f.label}
-        {f.required ? <span className="ml-0.5 text-bad" aria-hidden> *</span> : <span className="ml-1.5 text-xs font-normal text-mute">tùy chọn</span>}
-      </label>
+      {isOrigin ? (
+        <span id={`${uid}-lbl`} className="label">
+          {f.label}
+          {f.required ? <span className="ml-0.5 text-bad" aria-hidden> *</span> : <span className="ml-1.5 text-xs font-normal text-mute">tùy chọn</span>}
+        </span>
+      ) : (
+        <label htmlFor={id} className="label">
+          {f.label}
+          {f.required ? <span className="ml-0.5 text-bad" aria-hidden> *</span> : <span className="ml-1.5 text-xs font-normal text-mute">tùy chọn</span>}
+        </label>
+      )}
       {control}
       {hasHint && <p id={`${uid}-hint`} className="mt-1 text-xs leading-snug text-mute">{help?.hint}{range}</p>}
       {error && <p id={`${uid}-err`} role="alert" className="mt-1 text-sm font-medium text-bad">{error}</p>}

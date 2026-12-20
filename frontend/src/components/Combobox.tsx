@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, ChevronDown, X } from 'lucide-react'
 import { fold } from '../lib/text'
 
@@ -29,10 +30,12 @@ export function Combobox({ id, options, value, onChange, placeholder, emptyLabel
   const uid = useId()
   const listId = `${uid}-list`
   const rootRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState<string | null>(null)   // null: đang hiển thị lựa chọn đã chốt; chuỗi: người dùng đang gõ
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
+  const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null)
 
   const selected = options.find((o) => o.value === value)
   const text = query ?? selected?.label ?? ''
@@ -53,14 +56,49 @@ export function Combobox({ id, options, value, onChange, placeholder, emptyLabel
     return emptyLabel && !q ? [{ value: '', label: emptyLabel }, ...list] : list
   }, [options, query, emptyLabel])
 
-  // Đóng khi bấm ra ngoài.
+  // Đóng khi bấm ra ngoài (bỏ qua click trong menu portal).
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) { setOpen(false); setQuery(null) }
+      const target = e.target as Node
+      if (!rootRef.current?.contains(target) && !listRef.current?.contains(target)) { setOpen(false); setQuery(null) }
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
+  }, [open])
+
+  // Định vị menu qua portal và tự lật lên trên nếu gần mép dưới màn hình.
+  useLayoutEffect(() => {
+    if (!open) return
+    const updatePosition = () => {
+      const el = rootRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - rect.bottom - 12
+      const spaceAbove = rect.top - 12
+      if (spaceBelow < 220 && spaceAbove > spaceBelow) {
+        setMenuStyle({
+          bottom: window.innerHeight - rect.top + 6,
+          left: rect.left,
+          width: rect.width,
+          maxHeight: Math.min(288, Math.max(140, spaceAbove)),
+        })
+      } else {
+        setMenuStyle({
+          top: rect.bottom + 6,
+          left: rect.left,
+          width: rect.width,
+          maxHeight: Math.min(288, Math.max(140, spaceBelow)),
+        })
+      }
+    }
+    updatePosition()
+    window.addEventListener('scroll', updatePosition, true)
+    window.addEventListener('resize', updatePosition)
+    return () => {
+      window.removeEventListener('scroll', updatePosition, true)
+      window.removeEventListener('resize', updatePosition)
+    }
   }, [open])
 
   // Giữ dòng đang chọn trong tầm nhìn khi duyệt bằng phím.
@@ -113,8 +151,9 @@ export function Combobox({ id, options, value, onChange, placeholder, emptyLabel
           <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
         </button>
       </div>
-      {open && (
-        <ul id={listId} role="listbox" className="absolute left-0 right-0 z-30 mt-1.5 max-h-72 overflow-auto rounded-xl border border-line bg-white p-1 shadow-[var(--shadow-lift)]">
+      {open && menuStyle && createPortal(
+        <ul ref={listRef} id={listId} role="listbox" style={menuStyle}
+          className="fixed z-50 overflow-auto rounded-xl border border-line bg-white p-1 shadow-[var(--shadow-lift)]">
           {rows.length === 0 && <li className="px-3 py-3 text-sm text-mute" role="presentation">{noResults}</li>}
           {rows.map((o, i) => (
             <li
@@ -129,7 +168,8 @@ export function Combobox({ id, options, value, onChange, placeholder, emptyLabel
               </span>
             </li>
           ))}
-        </ul>
+        </ul>,
+        document.body,
       )}
     </div>
   )

@@ -138,8 +138,8 @@ export default function RecommendPage() {
             </NotIntegrated>
           )}
 
-        <form onSubmit={submit} noValidate className="card overflow-hidden" aria-label="Bộ lọc tìm xe">
-          <div className="card-head bg-gradient-to-r from-azure-soft/60 to-white">
+        <form onSubmit={submit} noValidate className="card" aria-label="Bộ lọc tìm xe">
+          <div className="card-head rounded-t-[var(--radius-card)] bg-gradient-to-r from-azure-soft/60 to-white">
             <span className="icon-tile bg-white"><SlidersHorizontal className="size-5" aria-hidden /></span>
             <div><h2 className="text-lg font-bold leading-tight text-navy-deep">Tiêu chí của bạn</h2><p className="text-sm text-mute">Bỏ trống những gì bạn chưa quan tâm.</p></div>
           </div>
@@ -206,7 +206,7 @@ export default function RecommendPage() {
             </div>
           </fieldset>
           </div>
-          <div className="flex flex-col gap-3 border-t border-line/70 bg-haze/60 px-5 py-4 sm:flex-row sm:px-6">
+          <div className="flex flex-col gap-3 rounded-b-[var(--radius-card)] border-t border-line/70 bg-haze/60 px-5 py-4 sm:flex-row sm:px-6">
             <Button type="submit" loading={busy} className="h-12 px-8 text-base">Tìm xe phù hợp</Button>
             <Button variant="ghost" onClick={() => { setF(EMPTY); setErrors({}); setItems(null); setMsg(null); setInfo({ notes: [], suggestions: [], field: null }) }}>Xóa bộ lọc</Button>
           </div>

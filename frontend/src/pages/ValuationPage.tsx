@@ -246,9 +246,9 @@ export default function ValuationPage() {
           {m && grouped?.map((g, gi) => {
             const Icon = GROUP_ICONS[gi % GROUP_ICONS.length]
             return (
-            <fieldset key={g.title} className="card overflow-hidden">
+            <fieldset key={g.title} className="card">
               <legend className="sr-only">{g.title}</legend>
-              <div className="card-head bg-gradient-to-r from-azure-soft/60 to-white" aria-hidden>
+              <div className="card-head rounded-t-[var(--radius-card)] bg-gradient-to-r from-azure-soft/60 to-white" aria-hidden>
                 <span className="icon-tile bg-white"><Icon className="size-5" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-lg font-bold leading-tight text-navy-deep">{g.title}</p>
